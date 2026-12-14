@@ -122,3 +122,37 @@ xcodebuild -project MobiRowHealthBridge.xcodeproj -scheme MobiRowWatch \
 - 再查 Xcode 27.2 + watchOS 26.6.1 的 `Developer Mode` 隐藏问题 / 苹果开发者论坛相关反馈；确认这块 Series 8 是否可以升级到 watchOS 27（新的配对流程）。
 - 若本机连接仍失败，可评估 TestFlight 等不需要本机 Developer Mode 的装表路径，或等 Xcode 更新。
 - 期间不要继续长时间尝试；这一晚只改文档，没有改源码。
+
+## 9. 2026-12-14 深夜 · 复测：Xcode 27.2 仍无法注册 watchOS 26.6.1（Series 8）
+
+按用户要求读完全部 md 后再次尝试打开手表的「开发者模式」，过程与结论如下。
+
+### 9.1 先确认的机制
+
+- Apple 文档《在设备上启用开发者模式》：Developer Mode **只有发起配对、或设备曾配对过 Mac 之后**才会出现在设置里；watchOS 上还要在配对流程中完成「信任」。
+- Device Hub 的「Pair Nearby Device…」面板自带说明：**iOS 26 / watchOS 26 及更早走 WWDC22 的旧流程**，新式无线配对面向 iOS 27 / watchOS 27。
+- watchOS 27 兼容性（Apple 支持 108926）：仅 Apple Watch Series 9 及以后、Ultra 2 及以后、SE 3。**Series 8 无法升级到 watchOS 27**，升级路线关闭。
+
+### 9.2 本次实际动作与结果
+
+| 动作 | 结果 |
+|---|---|
+| Device Hub → Add Device → Pair Nearby Device…（iPhone & Watch 页签） | 「Waiting to pair」约 2 分钟，手表始终不出现在列表；Mac 蓝牙只见一条未识别的 NearbyInfo（id `8C3097D4…`），无法解析成已知设备 |
+| Device Hub 对 iPhone 执行 Unpair → Pair（第一次） | 被拒：`kAMDUserDeniedPairingError`，errorCode 1015 / 4001 |
+| 用户插拔数据线并在 iPhone 上点「信任」后重试 Pair | **iPhone 配对成功**（CoreDevice device-9，tunnel-16 心跳正常，UDID `00008110-00016D843C91801E`） |
+| 用户在手表上点「信任此电脑」 | 手表 设置 → 隐私与安全性 **仍然没有「开发者模式」** |
+| `xcrun devicectl list devices` / `xcrun xcdevice list` | 始终只有 iPhone 13 与 My Mac，**没有 Apple Watch** |
+| `~/Library/Developer/Xcode/watchOS DeviceSupport` | 从未创建 |
+| 23:36–23:37 插拔后日志 | `remotepairingd` 开始收到 `subscription type proxiedWatches` 的 AMDevice 通知（连接/断开反复），但手表始终没注册进 CoreDevice |
+
+### 9.3 结论
+
+iPhone ↔ Mac 的配对已恢复；阻塞点在 **Xcode 27.2 ↔ watchOS 26.6.1 的手表注册**：手表不进入 CoreDevice，Developer Mode 就无法被唤起。这与 Apple 开发者论坛上同版本组合的未解报告一致（thread 854878、718634、859516）。Series 8 又不能升 watchOS 27，因此也无法改用新配对流程绕过。
+
+### 9.4 下一步（明确、可执行）
+
+1. **并装一个 Xcode 26.x**（26.5 / 26.6，最后一个完整支持 watchOS 26 的大版本），用它走旧配对流程把手表注册、打开 Developer Mode（该开关重启后保留），之后回到 Xcode 27.2 继续编译安装。
+2. 若并装 Xcode 26 仍不认表，再用另一台 Mac / 另一根线排除硬件与线缆因素。
+3. 关注 Xcode 27.x 更新说明与论坛反馈；修复前不要反复插拔尝试。
+
+本轮只改文档，没有改源码；Gate 4 M1 代码与编译状态不变。

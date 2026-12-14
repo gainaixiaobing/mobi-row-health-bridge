@@ -6,6 +6,8 @@
 
 > 非官方项目，与莫比、小莫、小米均无关联；仅用于读取使用者本人自有设备的数据。
 
+> **项目状态：已冻结（2026-12-14）**。Gate 4 手表真机验收受阻于 Xcode 27.2 无法注册 watchOS 26.6.1；Series 8 又不能升级 watchOS 27。恢复条件：并装 Xcode 26.x 完成手表注册、打开「开发者模式」，或等 Xcode 27.x 修复该问题。
+
 ---
 
 ## 状态（2026-12-14）
@@ -17,7 +19,7 @@
 | macOS 探头 `scripts/probe.swift` | ✅ 扫描 / 连接 / 读身份 / 录 `2AD1` |
 | Gate 2 iOS 只读 MVP | 🟡 已安装到 iPhone 并启动；待 30 分钟实机验收 |
 | Gate 3 写入「健康」 | 🟡 已安装到 iPhone；待真机授权验证 |
-| Gate 4 watchOS 联动 | 🟡 M1 软件骨架完成、编译通过；真机配对卡在 Developer Mode（watchOS 26.6.1），未装表 |
+| Gate 4 watchOS 联动 | 🟡 M1 软件骨架完成、编译通过；真机配对卡在 Developer Mode（watchOS 26.6.1），未装表；2026-12-14 深夜复测确认 Xcode 27.2 无法注册 watchOS 26.6.1，Series 8 不能升 watchOS 27（见 [docs/gate4.md](docs/gate4.md) §9） |
 
 ## 这台设备（实测）
 

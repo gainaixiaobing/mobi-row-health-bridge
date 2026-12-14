@@ -24,7 +24,7 @@
 | iOS 只读 MVP | 🟡 已装机 | 30 项测试、generic 构建通过；2026-12-14 已装到 iPhone 13；未跑 30 分钟 |
 | 写「健康」（摘要） | 🟡 已装机 | 39 项测试、构建通过；已装 iPhone 13；未真机授权 |
 | 签名 / 装机 | ✅ 已解除 | 2026-12-14 登录 Apple ID 后签名、安装、启动均成功（iPhone 13） |
-| watchOS 联动 | 🟡 M1 软件骨架 | 共享 `RowerBLEClient`、watchOS 三屏、HKWorkoutSession；编译通过，未装表；2026-12-14 晚真机配对卡在 Developer Mode（watchOS 26.6.1），见 [docs/gate4.md](gate4.md) §8 |
+| watchOS 联动 | 🟡 M1 软件骨架 | 共享 `RowerBLEClient`、watchOS 三屏、HKWorkoutSession；编译通过，未装表；2026-12-14 晚真机配对卡在 Developer Mode（watchOS 26.6.1），见 [docs/gate4.md](gate4.md) §8；深夜复测确认 Xcode 27.2 无法注册 watchOS 26.6.1、Series 8 不能升 watchOS 27，见 §9 |
 | 手机写健康 | ✅ 默认关闭 | 设置里的开关，默认关；打开才用 Gate 3 的 `HealthKitWriter` |
 
 ## 3. v1 用户旅程（目标）
