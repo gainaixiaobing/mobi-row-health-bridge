@@ -60,7 +60,10 @@ xcodebuild -project MobiRowHealthBridge.xcodeproj -scheme MobiRowHealthBridge \
 # ** BUILD SUCCEEDED **
 ```
 
-**尚未做**：真机上授权、写一条训练、在健康 App 里核对；需要先解决 Gate 2 的签名/安装问题。
+**真机签名**：`xcodebuild -allowProvisioningUpdates` 仍然报 `No Accounts`（`~/Library/Preferences/com.apple.dt.Xcode` 里有一个免费团队条目，但 xcodebuild 拿不到账号会话）。
+需要在 **Xcode → Settings → Accounts** 登录 Apple ID 后，由 Xcode GUI 或再次运行 xcodebuild 完成签名。
+
+**尚未做**：真机上授权、写一条训练、在健康 App 里核对。
 
 ## 6. 真机验收步骤
 

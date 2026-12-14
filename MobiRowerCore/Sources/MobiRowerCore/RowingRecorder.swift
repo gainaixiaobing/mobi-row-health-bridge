@@ -143,7 +143,7 @@ public final class RowingRecorder {
         let session = try store.createSession(startedAt: date, deviceName: deviceName)
         activeSession = session
         phase = .rowing
-        let stored = try store.append(sample: sample, to: session.id, recordedAt: date, elapsedS: 0)
+        _ = try store.append(sample: sample, to: session.id, recordedAt: date, elapsedS: 0)
         lastStoredSample = sample
         lastStoredAt = date
         seenCounters = [CounterFingerprint(sample)]
@@ -215,7 +215,7 @@ public final class RowingRecorder {
         let session = try store.createSession(startedAt: date, deviceName: deviceName)
         activeSession = session
         phase = .rowing
-        let stored = try store.append(sample: sample, to: session.id, recordedAt: date, elapsedS: 0)
+        _ = try store.append(sample: sample, to: session.id, recordedAt: date, elapsedS: 0)
         lastStoredSample = sample
         lastStoredAt = date
         seenCounters = [CounterFingerprint(sample)]
