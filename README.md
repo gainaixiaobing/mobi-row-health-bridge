@@ -71,6 +71,8 @@ swift scripts/probe.swift connect name:MB-MRH      # 连接、读身份、订阅
 
 ### iPhone App
 
+> 交付目标：**iOS 17+ / iPhone-only**。工程未启用 Mac Catalyst（`SUPPORTS_MACCATALYST = NO`）。
+
 用 Xcode 打开 `MobiRowHealthBridge.xcodeproj`（先在 Settings → Accounts 登录 Apple ID）→ 选 iPhone → Run。
 先拉 3–5 下把手唤醒 → 点「扫描划船机」→ 点 `MB-MRH-DECA35CB` → 开始划。
 实时仪表盘、历史详情、CSV 导出与 30 分钟验收步骤见 [docs/gate2.md](docs/gate2.md)。
