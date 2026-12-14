@@ -1,0 +1,25 @@
+mobi-row-health-bridge
+Copyright 2026 gainaixiaobing
+
+This project re-implements, for Apple platforms, Bluetooth protocol
+knowledge that was reverse-engineered and documented by the OpenMOBI
+project. It does not include any vendor APK, firmware or decompiled
+output.
+
+  OpenMOBI — offline Android companion for Mobi fitness equipment
+  https://github.com/q1ngyang/open-mobifitness
+  Copyright the OpenMOBI contributors
+  Licensed under the Apache License, Version 2.0
+
+The architecture — device-direct BLE, on-device parsing, protocol layer
+as a standalone testable package, write-to-HealthKit, no server — follows:
+
+  mijia-bp-health-bridge
+  https://github.com/gainaixiaobing/mijia-bp-health-bridge
+  Copyright 2026 gainaixiaobing
+  Licensed under the MIT License
+
+Protocol facts quoted in docs/ are summarized from the OpenMOBI
+documentation (docs/COMPATIBILITY.md, docs/PROTOCOL_VERIFICATION.md,
+docs/DATA_FORMAT.md). Where this project diverges or re-implements, the
+divergence is noted in the corresponding document.
