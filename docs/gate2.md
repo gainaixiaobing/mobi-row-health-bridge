@@ -1,0 +1,166 @@
+# Gate 2 · iOS 只读 MVP
+
+2026-12-14 · 状态：**实现完成，待「连续 30 分钟不丢帧」实机验收**
+
+上一道门：[Gate 0 / Gate 1 实测报告](gate0-report.md)。协议细节见 [protocol-notes.md](protocol-notes.md)。
+
+
+## 0. 结论
+
+README 路线图里 Gate 2 是下一道门：iOS 只读 MVP，包含**连接、实时、历史、CSV**。
+
+本轮已把它做成一个只读 **iOS-only App**（iOS 17+，iPhone，`TARGETED_DEVICE_FAMILY=1`，SDKROOT `iphoneos`）与一个可单测的 Swift 核心包。工程里已经移除 Mac Catalyst 支持，不是 Mac App。已经通过：
+
+- `MobiRowerCore` 的 30 项单元测试（0 失败）；
+- `xcodebuild` 的 generic iOS 构建（`BUILD SUCCEEDED`）；
+- 曾在**临时** Mac Catalyst 构建上连真机 `MB-MRH-DECA35CB` 做过一次连接 / 实时 / 落库 / 历史 / CSV 冒烟（同一份 CoreBluetooth 代码）；那是验证手段，**不是交付物，现已从工程中移除**。
+
+**还不算过了 Gate 2**：还没有在 iPhone 上安装（Xcode 的 Accounts 是空的，自动签名报 `No Accounts`），
+也还没有跑完「连续 30 分钟不丢帧」的验收。验收步骤见文末。
+
+## 1. 交付物
+
+| 路径 | 内容 |
+|---|---|
+| `MobiRowerCore/` | Swift Package + 30 项 XCTest：`2AD1` 解码、会话状态机、SQLite 本地库、CSV 导出 |
+| `MobiRowHealthBridge/` | SwiftUI iOS App：`RowerModel`（CoreBluetooth）、实时页、历史列表 / 详情（Swift Charts）、CSV ShareLink |
+| `MobiRowHealthBridge.xcodeproj` / `project.yml` | Xcode 工程；`project.yml` 是 XcodeGen 2.49.1 的源文件 |
+| `scripts/mock_rower.swift` | 开发自测用的伪 FTMS 广播器（非验收依据） |
+
+Xcode 工程里有一个 `MobiRowerCore` 静态库目标（同源码、同模块）和一个 App 目标。
+`Package.swift` 同时保留，用于 `swift test`。两边的核心源码只有 `MobiRowerCore/Sources/MobiRowerCore/` 一份。
+
+App 设置：Bundle ID `com.gainaixiaobing.mobirowhealthbridge`，显示名「小莫划船机」，最低 iOS 17，
+`NSBluetoothAlwaysUsageDescription` 已填写，`UIBackgroundModes = bluetooth-central`。
+
+## 2. 会话状态机（产品规则 v1）
+
+这些规则在 `RowingRecorder` 中，由 `RowingRecorderTests` 覆盖：
+
+| 情境 | 行为 |
+|---|---|
+| 没有会话，收到 `cadenceSpm > 0` 或 `powerW > 0` 的帧 | 自动开一轮（`started`）；第一帧立刻落库 |
+| 没有会话，只收到静止帧 | 不开始；`ignored` |
+| 会话进行中，收到任意 `2AD1` 通知 | 每条都写进 `samples`（含静止零桨频帧）；不做节流 |
+| 桨频 = 0（休息） | 状态显示「休息中」，**不结束**会话，继续按通知逐条存 |
+| BLE 断开 | 状态「已断开 · 等待重连」；活跃会话保留，不结轮 |
+| 重连后收到与上一条完全相同的帧 | 丢一次，不重复入库（`skippedReplay`）；重复的旧值一直跳过，直到出现新值 |
+| 重连且设备累计时长 / 距离 / 桨数 / 热量继续增长 | 续同一轮（不新开会话） |
+| 设备累计计数回退（常见于设备休息后清零） | **零帧不结束会话**：记下 epoch 边界后仍留在当前轮、继续存 1 Hz 帧；等出现下一帧运动数据，才把旧轮结束（结束时间取清零前最后一条采样的时间）并新开一轮 |
+| 设备累计计数回退且该帧已经在运动 | 旧轮关闭（结束于上一条采样时间），这一帧开新轮 |
+| 用户点「结束本轮」 | `endedAt = 现在`，该轮不再进采样；之后等待下一次计数归零或手动「开始新会话」才会再自动开轮 |
+| 用户点「开始新会话」 | 立即建一轮（可暂无运动）；此后收到的帧都归它，直到再次结束 |
+| 上次 App 进程被杀死留下未结束的会话 | App 启动时 `closeUnfinishedSessions()`：把 `ended_at` 设为该轮最后一条 `recorded_at`（没有采样则用 `started_at`）；不尝试跨进程续录 |
+
+几个刻意的口径：
+
+- **时长**：`duration_s` 是设备侧有效运动时间（该轮 `samples.duration_s` 的最大值），不是 App 连接时长；
+- `elapsed_s` 是从该轮 `startedAt` 到收到该帧的墙钟秒数（用于 CSV / 图表横轴）；
+- 平均桨频 / 平均功率是**全部**已存 1 Hz 帧（含静止帧）的算术平均，另存了最高桨频 / 最高功率；
+- “不丢帧”的诊断口径见 `LiveView` 的数据诊断：`收到 2AD1 帧 / 解码失败 / 最大帧间隔 / >2.5 s 的间隔`。
+
+## 3. 本地库与 CSV
+
+SQLite 默认位置：`Application Support/MobiRowHealthBridge/rowing.sqlite`（App 沙盒内，不上传）。
+
+- `sessions`：`id`, `started_at`, `ended_at`, `device_name`, `duration_s`, `distance_m`, `strokes`, `kcal`, `sample_count`, `avg_cadence_spm`, `peak_cadence_spm`, `avg_power_w`, `peak_power_w`；
+- `samples`：`id`, `session_id`, `recorded_at`, `elapsed_s`, `cadence_spm`, `strokes`, `distance_m`, `pace_s_per_500m`, `speed_mps`, `power_w`, `kcal`, `duration_s`, `heart_rate_bpm`（Gate 2 恒为 NULL）；
+- `sessions` 的汇总每次 append 后由 SQL 重新计算，`samples → sessions` 外键级联删除；
+- 历史详情页的「导出 CSV」用 `ShareLink` 分享临时目录中的 UTF-8 CSV，文件名 `mobirow-YYYY-MM-DD-HHmm-<id8>.csv`。
+
+CSV 表头（字段 + 单位写死）：
+
+```text
+session_id,recorded_at_utc,elapsed_s,duration_s,cadence_spm,strokes,distance_m,pace_s_per_500m,speed_mps,power_w,kcal,heart_rate_bpm
+```
+
+`recorded_at_utc` 为 ISO 8601 UTC；`heart_rate_bpm` 当前留空。
+
+## 4. 只读边界
+
+- 源码中**没有任何 `writeValue` 调用**；只做 scan → connect → discoverServices / discoverCharacteristics → setNotifyValue / readValue。
+- 订阅 `1826` 的 `2AD1`（唯一运动数据源，约 1 Hz、25 字节）与 `2AD3` / `2ADA`（只读状态通知，不做语义推断）；读 `180F/2A19` 电量。
+- 不写 `2AD9`、`880F`、`88FF`，不碰 `FE59`。
+- 没有网络代码、统计 SDK、账号体系或上传。
+
+## 5. 验证记录
+
+### 5.1 单测
+
+```bash
+swift test --package-path MobiRowerCore \
+  --disable-sandbox --scratch-path .build/swift-test \
+  --cache-path .build/swift-cache --manifest-cache local
+```
+
+结果：**30 tests, 0 failures**（RowerFrame 9、RowingRecorder 10、SessionStore 7、CSVExporter 4）。
+
+### 5.2 构建
+
+```bash
+xcodebuild -project MobiRowHealthBridge.xcodeproj -scheme MobiRowHealthBridge \
+  -configuration Debug -destination 'generic/platform=iOS' \
+  -derivedDataPath .build/DerivedData CODE_SIGNING_ALLOWED=NO build
+```
+
+结果：`** BUILD SUCCEEDED **`。
+
+> 交付物是 iOS-only：`project.yml` 与生成的 xcodeproj 里 `SUPPORTS_MACCATALYST = NO`，platform 只有 iOS（SDKROOT iphoneos，TARGETED_DEVICE_FAMILY=1）。
+> 验证期间曾临时开启 Mac Catalyst 在真机上做 CoreBluetooth 冒烟；**验证完已把它移除**，不要把它当作交付 App。
+
+> **未在 iPhone 上安装**：Xcode 的 Accounts 列表为空（`No Accounts`），无法自动签名，详见 5.4。
+
+> 本机 DSH 环境里 Swift 的微距插件子进程会被宿主沙箱拦住（`swift-plugin-server produced malformed response`），
+> 因此 `project.yml` 的 `OTHER_SWIFT_FLAGS` 加了 `-disable-sandbox`；普通 Xcode 环境不需要它。
+> SwiftPM 缓存也需指到 `.build`（上面的命令已写）。
+
+### 5.3 临时 Mac 侧 CoreBluetooth 冒烟（不是 iOS 验收）
+
+2026-12-14 21:36–21:47，在**临时** Mac Catalyst 构建上连接真实 `MB-MRH-DECA35CB`（广播名 / 电量 36% 与 Gate 0 一致；该 Catalyst 支持现已移除）：
+
+- 扫描 → 选中 → 连接 → 发现 1826 服务 → 订阅 2AD1 → 收到约 1 Hz 的 25 字节帧；
+- 实时页显示桨频、配速、功率、桨数、热量、速度、时长、距离；
+- 数据写入 `Application Support/MobiRowHealthBridge/rowing.sqlite`；历史列表、详情图表、CSV 都能打开；
+- 数据诊断曾显示：收到 72 帧、**解码失败 0**、**最大帧间隔 1.1 s**、>2.5 s 间隔 0 次；
+- 期间观察到设备在休息一段时间后会把累计计数清零：第一版逻辑把「计数回退」当成立即结束会话。
+  已按交接要求改为「**零帧不结束会话**；下一次出现运动帧才切新轮」，并补了对应单测。
+- 修复后的真实验证：`5CE460F4…` 从 21:40:38 开始，21:41:26 已收 72 帧（解码失败 0、最大帧间隔 1.1 s）；
+  随后设备把 `duration_s` / `distance_m` / `strokes` 清零，该会话仍保持 ACTIVE，`sample_count` 从 57 继续增到 139（新增的全是零帧），
+  `duration_s` 的会话最大值保持 35 s；直到 21:42:56 重启 App 时由 `closeUnfinishedSessions` 结束（139 条采样）。
+- 一次完整采样：`session 457B99FE…` 从 21:36:53 到 21:38:39，**107 条采样 / 106 秒墙钟**，时长 52 s、距离 85 m、桨数 19、热量 4 kcal（连续 1 Hz，无缺帧）；
+- 导出验证：`mobirow-2026-12-14-2136.csv` 共 56 行（1 行表头 + 55 行），列数为 12，内容与 `samples` 对应。
+
+### 5.4 独立审查后的修复（均在最终 iOS 构建前）
+
+- 重连去重不再只比最后一条：用本会话 `seenCounters` 拦截任意已见旧帧，避免旧帧回放被误判为计数回退（新增回归单测）；
+- 重扫前 `cancelPeripheralConnection` 取消挂起的连接；新增 10 秒连接超时与「取消并重新扫描」按钮；
+- 扫描改为 `withServices: [1826]`（后台可发现），`didConnect` 里补 `central.stopScan()`；
+- 解码拒绝 flags 保留位（bit 13–15）；
+- `append` 的 INSERT + 汇总 UPDATE 包进同一 SQLite 事务，启动时 `closeUnfinishedSessions` 重算汇总；新增回滚单测；
+- 扫描 / 重连 / 断开状态仍能看到进行中的会话与「结束本轮」入口。
+
+### 5.5 尚未完成
+
+- **iPhone 真机安装**：`xcodebuild -allowProvisioningUpdates -allowProvisioningDeviceRegistration` 失败：`No Accounts: Add a new account in Accounts settings`；`~/Library/Preferences/com.apple.dt.Xcode` 的 Apple ID 列表为空。已有的一张 provisioning profile 是另一个 App（`com.gainaixiaobing.bpbridge`），没有拿来复用。
+- **连续 30 分钟不丢帧**：还没跑（上述只是分钟级实机冒烟）；因此 Gate 2 状态保持 🟡。
+- 没在 iPhone 上看后台 / 锁屏时 BLE 是否常驻；`bluetooth-central` 已配置但没有长时间验证。
+- 2AD3 / 2ADA 的状态语义、型号 ID 9 的市场名，仍未验证。
+- HealthKit 属于 Gate 3，本轮没有写。
+
+## 6. 接下来怎么做（iOS 验收）
+
+1. Xcode → Settings → Accounts 登录 Apple ID（或直接打开 `MobiRowHealthBridge.xcodeproj` 让 Xcode 引导）。
+2. 选已连接的 iPhone 13，Run（Team 已写在工程里：S5Z9B3C8TN）。首次启动允许蓝牙。
+3. 拉 3–5 下把手 → App 点「扫描划船机」→ 点 `MB-MRH-DECA35CB` → 开始划。
+4. 连续划 30 分钟：在「数据诊断」看 `解码失败` 是否为 0、最大帧间隔是否 ~1 秒、`>2.5 s 的间隔` 是否为 0。
+   （该诊断从 App 启动起累计；要单独测 30 分钟，先重启 App 再连。）
+5. 结束后到「历史」核对：时长 = 设备侧时长；采样数 ≈ 墙钟秒数（含静止帧）；点进详情 → 导出 CSV。
+6. 过了第 4 步，才把 README 的 Gate 2 改成 ✅；之后进 Gate 3（`HKWorkout(.rowing)` + 可选 180D 心率）。
+
+## 7. 已知限制 / 设计取舍
+
+- app 进程被强制杀死：下次启动会把未结束会话按最后采样时间关闭，不能跨进程续录（正常 BLE 断线不受影响，可续）；
+- 历史详情是打开页面时的快照（拉一下刷新）；实时页会持续刷新；
+- 设备的平均功率 / 热量是机身估算，不是标定功率计；不拿 MET 重算覆盖；
+- `RowingRecorder` 以设备累计计数是否回退来判断 epoch；若只是固件短时间抖动导致单字段回退，会被当成新 epoch（当前未发现）；
+- `maxFrameGap` 是 App 进程内累计值，不按 session 清零；验收前重启 App 即可。

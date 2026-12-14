@@ -15,8 +15,8 @@
 | Gate 0 协议侦察 | ✅ 实机完成：V2 / MRH 平台，**标准 FTMS** |
 | Gate 1 帧解码 | ✅ `2AD1` 25 字节布局自洽，131 帧实机验证 |
 | macOS 探头 `scripts/probe.swift` | ✅ 扫描 / 连接 / 读身份 / 录 `2AD1` |
-| iOS App | ⬜ 未开始 |
-| HealthKit 写入 | ⬜ 未开始 |
+| Gate 2 iOS 只读 MVP | 🟡 已实现并编译；待 iPhone 安装 + 30 分钟实机验收 |
+| HealthKit 写入 | ⬜ 未开始（Gate 3） |
 
 ## 这台设备（实测）
 
@@ -54,7 +54,7 @@
 |---|---|---|
 | Gate 0 | ✅ | 服务表、身份、能力位 |
 | Gate 1 | ✅ | `2AD1` 布局、样本帧、自洽校验 |
-| Gate 2 | ⬜ | iOS 只读 MVP：连接、实时、历史、CSV |
+| Gate 2 | 🟡 | iOS 只读 MVP：连接、实时、历史、CSV（代码 + 单测完成；待 30 分钟实机验收） |
 | Gate 3 | ⬜ | `HKWorkout(.rowing)` + 心率 + 分段采样 |
 
 **不做**：调阻（硬件没有）、跑步机电机控制、云端同步、账号体系。
@@ -69,10 +69,24 @@ swift scripts/probe.swift connect name:MB-MRH      # 连接、读身份、订阅
 
 探头只读：读取身份特征、订阅通知，**不向任何特征写入数据**。解码规则见 [docs/protocol-notes.md](docs/protocol-notes.md)。
 
+### iPhone App
+
+用 Xcode 打开 `MobiRowHealthBridge.xcodeproj`（先在 Settings → Accounts 登录 Apple ID）→ 选 iPhone → Run。
+先拉 3–5 下把手唤醒 → 点「扫描划船机」→ 点 `MB-MRH-DECA35CB` → 开始划。
+实时仪表盘、历史详情、CSV 导出与 30 分钟验收步骤见 [docs/gate2.md](docs/gate2.md)。
+
+核心包单测：
+
+```bash
+swift test --package-path MobiRowerCore --disable-sandbox \
+  --scratch-path .build/swift-test --cache-path .build/swift-cache --manifest-cache local
+```
+
 ## 文档
 
 - [docs/protocol-notes.md](docs/protocol-notes.md) —— GATT 表、`2AD1` 字段偏移、实测样本帧
 - [docs/gate0-report.md](docs/gate0-report.md) —— 这次实测做了什么、结论与交接清单
+- [docs/gate2.md](docs/gate2.md) —— Gate 2 iOS 只读 MVP：规则、数据结构、验证与验收步骤
 - [docs/device.md](docs/device.md) —— 设备事实与已知行为
 
 ## 来源与致谢
