@@ -8,61 +8,76 @@
 
 ---
 
-## 状态（2026-12）
+## 状态（2026-12-14）
 
 | 部分 | 状态 |
 |---|---|
-| 协议侦察（Gate 0） | ⏳ 等待实机验证 |
-| macOS 探头 `scripts/probe.swift` | ✅ 可运行：扫描 / 连接 / 打印 `FFE4` 通知 |
+| Gate 0 协议侦察 | ✅ 实机完成：V2 / MRH 平台，**标准 FTMS** |
+| Gate 1 帧解码 | ✅ `2AD1` 25 字节布局自洽，131 帧实机验证 |
+| macOS 探头 `scripts/probe.swift` | ✅ 扫描 / 连接 / 读身份 / 录 `2AD1` |
 | iOS App | ⬜ 未开始 |
 | HealthKit 写入 | ⬜ 未开始 |
 
-## 设备
+## 这台设备（实测）
 
-- 小莫智能划船机：2018 年 7 月小米众筹，标准版 2499 元（双叶桨），Pro 2699 元（三叶桨）
-- 水阻 + 无极调阻：阻力由划速与水位决定，**没有电子档位**
-- 机身没有可操作面板，时间 / 速度 / 桨频 / 拉力曲线都在 App 里
-- 隐藏式 BLE：静止后静默省电，**拉一下把手才唤醒**（扫描前必须先拉）
+- 小莫智能水阻划船机，广播名 `MB-MRH-DECA35CB`，型号 `"MRH"`（ID `9`），序列号 `06DECA35CB`
+- 水阻、无极调阻：**没有电子阻力**（`8806 = 0`）
+- 没有面板；隐藏式 BLE，静止后静默，**拉一下把手才唤醒**
+- **标准 FTMS**：`1826 / 2AD1`，约 1 Hz，25 字节；私有 `8800` 只用于身份与配置，实测不推运动数据
 
-## 工作原理（预期）
+## 能拿到什么
+
+| 字段 | 编码 | 备注 |
+|---|---|---|
+| 桨频 | `u8 / 2` | spm |
+| 桨数 | `u16` | 累计 |
+| 距离 | `u24` | 米 |
+| 配速 | `u16` | `speed = 500 / pace`；0 = 静止 |
+| 功率 | `s16` | W，设备估算，非标定 |
+| 热量 | `u16` | kcal，设备估算 |
+| 时长 | `u16` | 设备侧有效运动时间，不含连接空闲 |
+
+心率不在其中：机器没有传感器，`2ACC` 也没声明；需要的话外接 `180D` 胸带。
+
+## 工作原理
 
 ```
-小莫划船机 ──BLE GATT（FFE0 服务 / FFE3 写 / FFE4 通知）──▶ iPhone / Mac
-              AB 03 或 AB 04 帧，约 1 Hz                      │
-                                                             ├─ 本地库：会话 + 1 Hz 采样
-                                                             └─ HealthKit：划船训练 + 心率
+小莫划船机 ──BLE GATT（1826 服务 / 2AD1 通知，约 1 Hz）──▶ iPhone / Mac
+                                                            │
+                                                            ├─ 本地库：会话 + 1 Hz 采样
+                                                            └─ HealthKit：划船训练 + 心率
 ```
 
 ## 路线图
 
-| 门 | 内容 | 通过标准 |
+| 门 | 状态 | 内容 |
 |---|---|---|
-| Gate 0 | `probe.swift` 确认服务与帧头 | 10 秒 ≥ 8 帧，数值随划动变化 |
-| Gate 1 | Mac 上解析速度 / 桨频 / 桨数 / 距离 | 三项与体感一致 |
-| Gate 2 | iOS 只读 MVP：连接、实时、历史、CSV | 连续 30 分钟不丢帧 |
-| Gate 3 | `HKWorkout(.rowing)` + 心率 + 分段采样 | 健康里出现完整训练 |
+| Gate 0 | ✅ | 服务表、身份、能力位 |
+| Gate 1 | ✅ | `2AD1` 布局、样本帧、自洽校验 |
+| Gate 2 | ⬜ | iOS 只读 MVP：连接、实时、历史、CSV |
+| Gate 3 | ⬜ | `HKWorkout(.rowing)` + 心率 + 分段采样 |
 
 **不做**：调阻（硬件没有）、跑步机电机控制、云端同步、账号体系。
 
 ## 快速开始
 
 ```bash
-# 1. 先拉 3–5 下把手，让器械从静默状态醒来
-# 2. 列出附近的 BLE 设备
-swift scripts/probe.swift list
-
-# 3. 按 UUID 或名称连接（macOS 的 UUID 每台主机不同）
-swift scripts/probe.swift connect <UUID>
-swift scripts/probe.swift connect name:小莫
+# 先拉 3–5 下把手，让器械从静默状态醒来
+swift scripts/probe.swift list                     # 列出附近 BLE 设备
+swift scripts/probe.swift connect name:MB-MRH      # 连接、读身份、订阅 2AD1
 ```
 
-首次运行会请求蓝牙权限：系统设置 → 隐私与安全性 → 蓝牙，允许终端（或运行环境）。
+探头只读：读取身份特征、订阅通知，**不向任何特征写入数据**。解码规则见 [docs/protocol-notes.md](docs/protocol-notes.md)。
 
-探头只订阅通知，**不写入任何特征**。
+## 文档
+
+- [docs/protocol-notes.md](docs/protocol-notes.md) —— GATT 表、`2AD1` 字段偏移、实测样本帧
+- [docs/gate0-report.md](docs/gate0-report.md) —— 这次实测做了什么、结论与交接清单
+- [docs/device.md](docs/device.md) —— 设备事实与已知行为
 
 ## 来源与致谢
 
-- **OpenMOBI**（[q1ngyang/open-mobifitness](https://github.com/q1ngyang/open-mobifitness)，Apache-2.0）——莫比四族蓝牙协议、机型能力表与数据字段的逆向成果。本项目的协议知识来自它；Apple 平台实现是独立重写，不包含原厂 APK 或反编译产物。
+- **OpenMOBI**（[q1ngyang/open-mobifitness](https://github.com/q1ngyang/open-mobifitness)，Apache-2.0）——莫比四族蓝牙协议、机型能力表、`2AD1` 字段布局的逆向成果。本项目的协议知识来自它；Apple 平台实现是独立重写，不包含原厂 APK 或反编译产物。
 - **mijia-bp-health-bridge**（[gainaixiaobing/mijia-bp-health-bridge](https://github.com/gainaixiaobing/mijia-bp-health-bridge)）——「设备直连、本机处理、写系统健康」的架构参照。
 - nRF Connect —— 现场侦察工具。
 

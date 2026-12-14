@@ -13,6 +13,8 @@
 import Foundation
 import CoreBluetooth
 
+setvbuf(stdout, nil, _IONBF, 0)
+
 let SERVICE_V1 = CBUUID(string: "FFE0")
 let CHAR_WRITE = CBUUID(string: "FFE3")
 let CHAR_NOTIFY = CBUUID(string: "FFE4")
@@ -20,6 +22,28 @@ let SERVICE_HRS = CBUUID(string: "180D")
 
 func hexString(_ bytes: [UInt8]) -> String {
     bytes.map { String(format: "%02X", $0) }.joined(separator: " ")
+}
+
+let NOTIFY_WHITELIST: Set<CBUUID> = [
+    CBUUID(string: "FFE4"),
+    CBUUID(string: "8811"), CBUUID(string: "8812"),
+    CBUUID(string: "8813"), CBUUID(string: "8814"),
+    CBUUID(string: "88E1"), CBUUID(string: "880E"),
+    CBUUID(string: "2AD1"), CBUUID(string: "2AD3"), CBUUID(string: "2ADA"),
+]
+
+func describe(_ bytes: [UInt8]) -> String {
+    if bytes.isEmpty { return "(空)" }
+    let printable = bytes.allSatisfy { $0 >= 32 && $0 < 127 }
+    if printable, let text = String(bytes: bytes, encoding: .ascii) {
+        return "\"\(text)\""
+    }
+    if bytes.count <= 4 {
+        var value: UInt32 = 0
+        for (i, b) in bytes.enumerated() { value |= UInt32(b) << (8 * i) }
+        return "uint=\(value)"
+    }
+    return ""
 }
 
 func propertyText(_ p: CBCharacteristicProperties) -> String {
@@ -40,6 +64,9 @@ final class Probe: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
     var connected = false
     var frameCount = 0
     var started = Date()
+    var reconnects = 0
+    let maxReconnects = 30
+    let sessionStart = Date()
 
     init(mode: String, argument: String?) {
         self.mode = mode
@@ -68,9 +95,8 @@ final class Probe: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
                 }
             } else {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 20) {
-                    if !self.connected {
-                        print("20 秒内没找到目标。先拉把手唤醒，再核对 UUID / 名称片段。")
-                        exit(3)
+                    if !self.connected && self.reconnects == 0 {
+                        print("还没找到目标，继续扫描…（拉一下把手唤醒它）")
                     }
                 }
             }
@@ -138,7 +164,7 @@ final class Probe: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         error: Error?
     ) {
         print("连接失败：\(error?.localizedDescription ?? "未知错误")")
-        exit(3)
+        reconnectOrExit()
     }
 
     func centralManager(
@@ -147,7 +173,25 @@ final class Probe: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         error: Error?
     ) {
         print("\n连接断开（\(error?.localizedDescription ?? "无错误")），共收到 \(frameCount) 帧。")
-        exit(0)
+        reconnectOrExit()
+    }
+
+    func reconnectOrExit() {
+        connected = false
+        self.peripheral = nil
+        let elapsed = Date().timeIntervalSince(sessionStart)
+        guard reconnects < maxReconnects, elapsed < 300 else {
+            print("结束：重连 \(reconnects) 次，共 \(frameCount) 帧，用时 \(Int(elapsed)) 秒。")
+            exit(0)
+        }
+        reconnects += 1
+        print("→ 1.5 秒后重连（第 \(reconnects) 次）… 拉一下把手让它重新广播")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+            self.central.scanForPeripherals(
+                withServices: nil,
+                options: [CBCentralManagerScanOptionAllowDuplicatesKey: false]
+            )
+        }
     }
 
     func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: Error?) {
@@ -173,15 +217,16 @@ final class Probe: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
         }
         for ch in service.characteristics ?? [] {
             print("  特征 \(ch.uuid.uuidString)  [\(propertyText(ch.properties))]")
-            if ch.uuid == CHAR_NOTIFY {
-                print("  → 订阅 \(ch.uuid.uuidString)，开始接收（Ctrl-C 结束）…\n")
+            if ch.properties.contains(.read) {
+                peripheral.readValue(for: ch)
+            }
+            if NOTIFY_WHITELIST.contains(ch.uuid), ch.properties.contains(.notify) || ch.properties.contains(.indicate) {
+                print("  → 订阅 \(ch.uuid.uuidString)")
                 peripheral.setNotifyValue(true, for: ch)
                 started = Date()
             }
-            if ch.uuid == CHAR_WRITE {
-                print("  → 写入特征；本项目只读，不发送任何数据")
-            }
         }
+        print("")
     }
 
     func peripheral(
@@ -213,8 +258,10 @@ final class Probe: NSObject, CBCentralManagerDelegate, CBPeripheralDelegate {
             if head == "AB 04" { note = "  [通用划船机路径]" }
         }
 
-        let prefix = String(format: "%7.1fs  #%04d  len=%2d  ", elapsed, frameCount, bytes.count)
-        print(prefix + hexString(bytes) + note)
+        let kind = characteristic.isNotifying ? "通知" : "读"
+        let prefix = String(format: "%7.1fs  [%@] %@  len=%2d  ", elapsed, kind, characteristic.uuid.uuidString, bytes.count)
+        let extra = describe(bytes)
+        print(prefix + hexString(bytes) + (extra.isEmpty ? "" : "  " + extra) + note)
     }
 }
 

@@ -8,4 +8,5 @@ out/
 device.local.md
 *.local.json
 .env
-*.pem
+*.pem*.log
+captures/
