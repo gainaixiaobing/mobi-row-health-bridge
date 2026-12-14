@@ -17,7 +17,7 @@
 | macOS 探头 `scripts/probe.swift` | ✅ 扫描 / 连接 / 读身份 / 录 `2AD1` |
 | Gate 2 iOS 只读 MVP | 🟡 已安装到 iPhone 并启动；待 30 分钟实机验收 |
 | Gate 3 写入「健康」 | 🟡 已安装到 iPhone；待真机授权验证 |
-| Gate 4 watchOS 联动 | 🟡 M1 软件骨架完成、编译通过；未装表验证 |
+| Gate 4 watchOS 联动 | 🟡 M1 软件骨架完成、编译通过；真机配对卡在 Developer Mode（watchOS 26.6.1），未装表 |
 
 ## 这台设备（实测）
 
@@ -57,7 +57,7 @@
 | Gate 1 | ✅ | `2AD1` 布局、样本帧、自洽校验 |
 | Gate 2 | 🟡 | iOS 只读 MVP：连接、实时、历史、CSV（已安装；待 30 分钟实机验收） |
 | Gate 3 | 🟡 | 写入「健康」：`HKWorkout(.rowing)` + 能量 / 距离（iOS 18+）；已安装，待真机授权 |
-| Gate 4 | 🟡 | watchOS 联动：M1 软件骨架（共享 BLE 客户端 + watchOS 三屏 + HKWorkoutSession）；未装表验收 |
+| Gate 4 | 🟡 | watchOS 联动：M1 软件骨架（共享 BLE 客户端 + watchOS 三屏 + HKWorkoutSession）；未装表；2026-12-14 晚真机配对卡在 Developer Mode |
 
 **不做**：调阻（硬件没有）、跑步机电机控制、云端同步、账号体系、GymKit（硬件不支持）。
 
@@ -92,7 +92,7 @@ swift test --package-path MobiRowerCore --disable-sandbox \
 - [docs/gate0-report.md](docs/gate0-report.md) —— 这次实测做了什么、结论与交接清单
 - [docs/gate2.md](docs/gate2.md) —— Gate 2 iOS 只读 MVP：规则、数据结构、验证与验收步骤
 - [docs/gate3.md](docs/gate3.md) —— Gate 3 写「健康」：写入规则、去重、权限与真机验收
-- [docs/gate4.md](docs/gate4.md) —— Gate 4 watchOS M1：共享 BLE 层、三屏、HKWorkoutSession、手机写健康默认关闭
+- [docs/gate4.md](docs/gate4.md) —— Gate 4 watchOS M1：共享 BLE 层、三屏、HKWorkoutSession、手机写健康默认关闭；含 2026-12-14 晚手表真机连接阻塞记录
 - [docs/vision.md](docs/vision.md) —— 产品愿景与 v1 范围：watchOS 联动、数据归属、验收标准
 - [docs/device.md](docs/device.md) —— 设备事实与已知行为
 

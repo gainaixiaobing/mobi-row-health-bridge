@@ -1,6 +1,6 @@
 # Gate 4 · watchOS M1 软件骨架
 
-2026-12-14 · 状态：**M1 软件骨架完成、编译通过；未装表、未做真机验收**
+2026-12-14 · 状态：**M1 软件骨架完成、编译通过；手表真机连接未成功（没有 Developer Mode 入口），未装表、未做真机验收**
 
 上一道门：[Gate 3 · 写入 Apple 健康](gate3.md)。范围与决定：[docs/vision.md](vision.md)。
 
@@ -96,3 +96,29 @@ xcodebuild -project MobiRowHealthBridge.xcodeproj -scheme MobiRowWatch \
 - `RowingRecorder` 的 epoch 切分（设备计数回零后下一帧运动）可能让本地 store 变成两条，但 M1 的 HKWorkoutSession 仍保持一条（没有按 epoch 重启）；后续按真机结果决定。
 - 下一轮（真机）：把 watchOS 目标签名装表 → 打开 HealthKit 权限 → 拉第一桨看 3 秒内自动开始、心率出现 → 30 分钟看最大帧间隔 → 结束确认一条 workout；然后做 M1.2（节奏/摘要）→ P1（WatchConnectivity 同步）。
 - `docs/vision.md` 的三个默认决定已确认（用户 2026-12-14 同意按推荐方案继续）。
+## 8. 2026-12-14 晚 · Apple Watch 真机连接尝试（未成功，暂停）
+
+用户把 Apple Watch 放上磁力充电线并确认 Xcode 账号已登录后，尝试给 `MobiRowWatch` 装表。**最终停在 Xcode ↔ Apple Watch 的配对 / Developer Mode 入口，今天没有继续。**
+
+已确认：
+
+- 手表：**Apple Watch Series 8（45 毫米，GPS + 蜂窝网络），watchOS 26.6.1（23U95）**，型号 MNK83CH/A。版本是从 iPhone 镜像中的 Watch App → 关于本机读到的。
+- iPhone 13：iOS 27.2.1，开发者模式 Enabled；Device Hub 中 Transport 为 wired。
+- Mac：Xcode 27.2；Wi‑Fi（en0）已连（192.168.3.181），Device Hub 正常显示 iPhone 13。
+- `xcrun xcdevice list` 和 `xcrun devicectl list devices` 始终只有 iPhone 13 与 My Mac，**没有 Apple Watch**。
+- macOS USB 只能看到 **Apple Watch Magnetic Charging Cable**（磁力充电线）；Apple Watch 不走 USB 数据通道。
+
+尝试过：
+
+1. Device Hub → Add Device → **Pair Nearby Device…** 多次（含结束旧 DeviceHub 进程并重启），始终停在 **“Waiting to pair.”**。
+2. 手表本机 **设置 → 隐私与安全性** 没有「开发者模式」；用户确认是在手表自己的设置里找的。按 watchOS 26 的已知坑试过重启手表、强制退出「设置」再打开；用户反馈仍没有。
+3. Device Hub 曾通过 iPhone 的 Wi‑Fi 代理在日志里发现手表 NearbyInfo，并出现 `kAMDPasswordProtectedError`；之后仍未列出手表，也没有等到 Xcode 的 “Enable Developer Mode” 提示。
+4. 没走到：打开 Developer Mode → watchOS 安装 → HealthKit 授权 → 实机一条 workout。
+
+结论：**Gate 4 M1 的代码与编译状态不变；watch 真机验收的当前阻塞是“Xcode 未完成配对，watchOS 26.6.1 设置里看不到 Developer Mode”。** 2026-12-14 晚由用户决定本次先停。
+
+下一步（另开时间）：
+
+- 再查 Xcode 27.2 + watchOS 26.6.1 的 `Developer Mode` 隐藏问题 / 苹果开发者论坛相关反馈；确认这块 Series 8 是否可以升级到 watchOS 27（新的配对流程）。
+- 若本机连接仍失败，可评估 TestFlight 等不需要本机 Developer Mode 的装表路径，或等 Xcode 更新。
+- 期间不要继续长时间尝试；这一晚只改文档，没有改源码。
