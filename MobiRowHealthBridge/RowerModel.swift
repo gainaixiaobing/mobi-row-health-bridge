@@ -50,6 +50,7 @@ final class RowerModel: NSObject, ObservableObject, CBCentralManagerDelegate, CB
 
     private let store: SessionStore
     private let recorder: RowingRecorder
+    let health = HealthKitWriter()
     private var central: CBCentralManager!
 
     private var peripheral: CBPeripheral?
@@ -451,11 +452,54 @@ final class RowerModel: NSObject, ObservableObject, CBCentralManagerDelegate, CB
 
     func endSession() {
         do {
-            _ = try recorder.endSession()
+            let ended = try recorder.endSession()
             syncActiveSession()
             refreshSessions()
+            if let ended {
+                // Auto-export only when permission was granted before; never prompts here.
+                Task { await exportToHealth(sessionID: ended.id, askPermission: false) }
+            }
         } catch {
             notice = "结束会话失败：\(error.localizedDescription)"
+        }
+    }
+
+    // MARK: - Apple Health
+
+    func healthExportDate(for sessionID: UUID) -> Date? {
+        (try? store.healthExport(sessionID: sessionID))?.exportedAt
+    }
+
+    /// Writes one finished session to Apple Health. `askPermission` is true only
+    /// from the explicit button; automatic export never triggers a system sheet.
+    @MainActor
+    func exportToHealth(sessionID: UUID, askPermission: Bool) async {
+        guard let session = try? store.session(id: sessionID), session.endedAt != nil else { return }
+        guard health.isAvailable else {
+            if askPermission { notice = "这台设备不支持健康数据。" }
+            return
+        }
+        if (try? store.healthExport(sessionID: sessionID)) != nil { return }
+
+        do {
+            if askPermission {
+                let granted = try await health.requestAuthorization()
+                guard granted else {
+                    notice = "没有获得写入「健康」的权限。"
+                    return
+                }
+            } else if !health.isAuthorized {
+                return
+            }
+
+            let samples = (try? store.samples(for: sessionID)) ?? []
+            guard let summary = RowingWorkout.summary(session: session, samples: samples) else { return }
+            let workoutID = try await health.save(summary)
+            try store.markHealthExported(sessionID: sessionID, workoutUUID: workoutID)
+            notice = "已写入「健康」。"
+            objectWillChange.send()
+        } catch {
+            notice = error.localizedDescription
         }
     }
 

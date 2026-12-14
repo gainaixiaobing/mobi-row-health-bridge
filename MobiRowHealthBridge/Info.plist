@@ -28,6 +28,10 @@
     <string>需要蓝牙直连小莫划船机，读取划船数据。数据只保存在本机，不会上传。</string>
     <key>NSBluetoothPeripheralUsageDescription</key>
     <string>需要蓝牙直连小莫划船机，读取划船数据。数据只保存在本机，不会上传。</string>
+    <key>NSHealthShareUsageDescription</key>
+    <string>本 App 不读取你的健康数据，只把划船训练写入「健康」。</string>
+    <key>NSHealthUpdateUsageDescription</key>
+    <string>把每次划船训练写入「健康」，方便在健康 App 里统一查看。</string>
     <key>UIApplicationSceneManifest</key>
     <dict>
         <key>UIApplicationSupportsMultipleScenes</key>

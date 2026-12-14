@@ -16,7 +16,7 @@
 | Gate 1 帧解码 | ✅ `2AD1` 25 字节布局自洽，131 帧实机验证 |
 | macOS 探头 `scripts/probe.swift` | ✅ 扫描 / 连接 / 读身份 / 录 `2AD1` |
 | Gate 2 iOS 只读 MVP | 🟡 已实现并编译；待 iPhone 安装 + 30 分钟实机验收 |
-| HealthKit 写入 | ⬜ 未开始（Gate 3） |
+| Gate 3 写入「健康」 | 🟡 代码完成、编译通过；待真机授权验证 |
 
 ## 这台设备（实测）
 
@@ -55,7 +55,7 @@
 | Gate 0 | ✅ | 服务表、身份、能力位 |
 | Gate 1 | ✅ | `2AD1` 布局、样本帧、自洽校验 |
 | Gate 2 | 🟡 | iOS 只读 MVP：连接、实时、历史、CSV（代码 + 单测完成；待 30 分钟实机验收） |
-| Gate 3 | ⬜ | `HKWorkout(.rowing)` + 心率 + 分段采样 |
+| Gate 3 | 🟡 | 写入「健康」：`HKWorkout(.rowing)` + 能量 / 距离（iOS 18+）；代码完成，待真机授权 |
 
 **不做**：调阻（硬件没有）、跑步机电机控制、云端同步、账号体系。
 
@@ -89,6 +89,7 @@ swift test --package-path MobiRowerCore --disable-sandbox \
 - [docs/protocol-notes.md](docs/protocol-notes.md) —— GATT 表、`2AD1` 字段偏移、实测样本帧
 - [docs/gate0-report.md](docs/gate0-report.md) —— 这次实测做了什么、结论与交接清单
 - [docs/gate2.md](docs/gate2.md) —— Gate 2 iOS 只读 MVP：规则、数据结构、验证与验收步骤
+- [docs/gate3.md](docs/gate3.md) —— Gate 3 写「健康」：写入规则、去重、权限与真机验收
 - [docs/device.md](docs/device.md) —— 设备事实与已知行为
 
 ## 来源与致谢

@@ -102,7 +102,14 @@ public final class SessionStore {
         )
         """)
         try execute("CREATE INDEX IF NOT EXISTS idx_samples_session ON samples(session_id, recorded_at)")
-        try execute("PRAGMA user_version = 1")
+        try execute("""
+        CREATE TABLE IF NOT EXISTS health_exports (
+            session_id TEXT PRIMARY KEY NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+            workout_uuid TEXT NOT NULL,
+            exported_at REAL NOT NULL
+        )
+        """)
+        try execute("PRAGMA user_version = 2")
     }
 
     // MARK: - Commands
@@ -283,6 +290,68 @@ public final class SessionStore {
             result.append(stored)
         }
         return result
+    }
+
+    // MARK: - Health export log
+
+    /// One row per session that has been written to Apple Health. Kept separate
+    /// from `sessions` so the workout row is never rewritten after export.
+    public struct HealthExport: Equatable, Sendable {
+        public let sessionID: UUID
+        public let workoutUUID: UUID
+        public let exportedAt: Date
+
+        public init(sessionID: UUID, workoutUUID: UUID, exportedAt: Date) {
+            self.sessionID = sessionID
+            self.workoutUUID = workoutUUID
+            self.exportedAt = exportedAt
+        }
+    }
+
+    public func healthExport(sessionID: UUID) throws -> HealthExport? {
+        let sql = "SELECT session_id, workout_uuid, exported_at FROM health_exports WHERE session_id = ? LIMIT 1"
+        let statement = try prepare(sql)
+        defer { sqlite3_finalize(statement) }
+        bindText(statement, 1, sessionID.uuidString)
+        guard sqlite3_step(statement) == SQLITE_ROW else { return nil }
+        guard let sessionText = sqlite3_column_text(statement, 0),
+              let sessionID = UUID(uuidString: String(cString: sessionText)),
+              let workoutText = sqlite3_column_text(statement, 1),
+              let workoutID = UUID(uuidString: String(cString: workoutText)) else { return nil }
+        return HealthExport(
+            sessionID: sessionID,
+            workoutUUID: workoutID,
+            exportedAt: Date(timeIntervalSince1970: sqlite3_column_double(statement, 2))
+        )
+    }
+
+    /// Records (or replaces) the export row. Replacing is deliberate: if a user
+    /// deletes the Health workout and taps export again, the new UUID wins.
+    public func markHealthExported(
+        sessionID: UUID,
+        workoutUUID: UUID,
+        at date: Date = Date()
+    ) throws {
+        let sql = """
+        INSERT INTO health_exports (session_id, workout_uuid, exported_at)
+        VALUES (?, ?, ?)
+        ON CONFLICT(session_id) DO UPDATE SET
+            workout_uuid = excluded.workout_uuid,
+            exported_at = excluded.exported_at
+        """
+        let statement = try prepare(sql)
+        defer { sqlite3_finalize(statement) }
+        bindText(statement, 1, sessionID.uuidString)
+        bindText(statement, 2, workoutUUID.uuidString)
+        sqlite3_bind_double(statement, 3, date.timeIntervalSince1970)
+        try stepDone(statement)
+    }
+
+    public func removeHealthExport(sessionID: UUID) throws {
+        let statement = try prepare("DELETE FROM health_exports WHERE session_id = ?")
+        defer { sqlite3_finalize(statement) }
+        bindText(statement, 1, sessionID.uuidString)
+        try stepDone(statement)
     }
 
     // MARK: - SQLite helpers

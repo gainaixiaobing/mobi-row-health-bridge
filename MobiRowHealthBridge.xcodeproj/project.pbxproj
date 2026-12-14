@@ -18,7 +18,9 @@
 		BE6C9F36CC9DC76E895FE9EE /* SharedComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDEDE75C929B92CE4B412202 /* SharedComponents.swift */; };
 		CE6874AA138AEF32EBA81B39 /* MobiRowHealthBridgeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4B9CD9A305B1D544F653344 /* MobiRowHealthBridgeApp.swift */; };
 		DFB0937C87AB1E6C7319E0D7 /* CSVExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC523E623BC3F5CF21715C3A /* CSVExporter.swift */; };
+		E1F2A3B4C5D6E7F8091A2B3C /* WorkoutSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0E1F2A3B4C5D6E7F8091A2B /* WorkoutSummary.swift */; };
 		F78E688D891F20F8D984EB1D /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7281AF0B4F1322DCA4C3A615 /* HistoryView.swift */; };
+		B8C9D0E1F2A3B4C5D6E7F809 /* HealthKitWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7B8C9D0E1F2A3B4C5D6E7F8 /* HealthKitWriter.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -37,6 +39,8 @@
 		645FC569F092F45565923B67 /* RowingRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RowingRecorder.swift; sourceTree = "<group>"; };
 		694310C88376978721AEFE69 /* RowerFrame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RowerFrame.swift; sourceTree = "<group>"; };
 		7281AF0B4F1322DCA4C3A615 /* HistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryView.swift; sourceTree = "<group>"; };
+		A7B8C9D0E1F2A3B4C5D6E7F8 /* HealthKitWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthKitWriter.swift; sourceTree = "<group>"; };
+		C9D0E1F2A3B4C5D6E7F8091A /* MobiRowHealthBridge.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MobiRowHealthBridge.entitlements; sourceTree = "<group>"; };
 		77D133DE1906FE8044EFC7C2 /* LiveView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveView.swift; sourceTree = "<group>"; };
 		8B1A895D29611B6100086DA0 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A0BFC2EF554E1C941B70E2A5 /* RowerModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RowerModel.swift; sourceTree = "<group>"; };
@@ -44,6 +48,7 @@
 		B4B9CD9A305B1D544F653344 /* MobiRowHealthBridgeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MobiRowHealthBridgeApp.swift; sourceTree = "<group>"; };
 		BD751D782373DA36ABF7EC2B /* MobiRowHealthBridge.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MobiRowHealthBridge.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		CC523E623BC3F5CF21715C3A /* CSVExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CSVExporter.swift; sourceTree = "<group>"; };
+		D0E1F2A3B4C5D6E7F8091A2B /* WorkoutSummary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutSummary.swift; sourceTree = "<group>"; };
 		CDEDE75C929B92CE4B412202 /* SharedComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedComponents.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -76,6 +81,7 @@
 				01B00FA9BB0F3ACF45F4F5FE /* RowingModels.swift */,
 				645FC569F092F45565923B67 /* RowingRecorder.swift */,
 				B3EB7C110BD5153898C1E45E /* SessionStore.swift */,
+				D0E1F2A3B4C5D6E7F8091A2B /* WorkoutSummary.swift */,
 			);
 			path = MobiRowerCore;
 			sourceTree = "<group>";
@@ -101,6 +107,8 @@
 			children = (
 				8B1A895D29611B6100086DA0 /* Assets.xcassets */,
 				7281AF0B4F1322DCA4C3A615 /* HistoryView.swift */,
+				A7B8C9D0E1F2A3B4C5D6E7F8 /* HealthKitWriter.swift */,
+				C9D0E1F2A3B4C5D6E7F8091A /* MobiRowHealthBridge.entitlements */,
 				77D133DE1906FE8044EFC7C2 /* LiveView.swift */,
 				B4B9CD9A305B1D544F653344 /* MobiRowHealthBridgeApp.swift */,
 				A0BFC2EF554E1C941B70E2A5 /* RowerModel.swift */,
@@ -234,6 +242,7 @@
 				A1B97DA78441FD3EFBCDEAB3 /* RowingModels.swift in Sources */,
 				5AB12EC11856C38A461150D7 /* RowingRecorder.swift in Sources */,
 				34A12AF522FFF4CC9322DA8D /* SessionStore.swift in Sources */,
+				E1F2A3B4C5D6E7F8091A2B3C /* WorkoutSummary.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -242,6 +251,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				F78E688D891F20F8D984EB1D /* HistoryView.swift in Sources */,
+				B8C9D0E1F2A3B4C5D6E7F809 /* HealthKitWriter.swift in Sources */,
 				297A8A6564459166D94E8CD4 /* LiveView.swift in Sources */,
 				CE6874AA138AEF32EBA81B39 /* MobiRowHealthBridgeApp.swift in Sources */,
 				6ED7113FFEFEC15FA4128ACA /* RowerModel.swift in Sources */,
@@ -293,6 +303,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = MobiRowHealthBridge/Info.plist;
+				CODE_SIGN_ENTITLEMENTS = MobiRowHealthBridge/MobiRowHealthBridge.entitlements;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -464,6 +475,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = MobiRowHealthBridge/Info.plist;
+				CODE_SIGN_ENTITLEMENTS = MobiRowHealthBridge/MobiRowHealthBridge.entitlements;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",

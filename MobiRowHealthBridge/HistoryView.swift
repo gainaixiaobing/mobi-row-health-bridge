@@ -102,6 +102,8 @@ struct HistoryDetailView: View {
     @State private var session: RowingSession?
     @State private var samples: [StoredRowingSample] = []
     @State private var exportURL: URL?
+    @State private var healthExportedAt: Date?
+    @State private var healthBusy = false
     @State private var didLoad = false
 
     private let columns = [
@@ -117,6 +119,7 @@ struct HistoryDetailView: View {
                     summaryCard(session)
                     if samples.count >= 2 { chartCard }
                     exportCard(session)
+                    healthCard(session)
                     detailsCard(session)
                     Text("设备给出的功率与热量为估算值，不是标定功率计读数。")
                         .font(.caption2)
@@ -144,6 +147,7 @@ struct HistoryDetailView: View {
         session = model.fetchSession(id: sessionID)
         samples = model.samples(for: sessionID)
         if let session { exportURL = model.makeCSVFile(for: session) } else { exportURL = nil }
+        healthExportedAt = model.healthExportDate(for: sessionID)
         didLoad = true
     }
 
@@ -227,6 +231,48 @@ struct HistoryDetailView: View {
                         .foregroundStyle(.secondary)
                 }
                 Text("\(samples.count) 条采样 · 文件名 \(RowingCSV.fileName(for: session)) · 字段与单位写在表头")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private func healthCard(_ session: RowingSession) -> some View {
+        SurfaceCard {
+            VStack(alignment: .leading, spacing: 10) {
+                if let healthExportedAt {
+                    Label("已写入「健康」", systemImage: "heart.fill")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.pink)
+                    Text(RowerFormat.dateTime(healthExportedAt))
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                } else if session.isActive {
+                    Text("结束这一轮后可以写入「健康」。")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                } else {
+                    Button {
+                        healthBusy = true
+                        Task {
+                            await model.exportToHealth(sessionID: session.id, askPermission: true)
+                            healthExportedAt = model.healthExportDate(for: session.id)
+                            healthBusy = false
+                        }
+                    } label: {
+                        if healthBusy {
+                            ProgressView().frame(maxWidth: .infinity)
+                        } else {
+                            Label("写入「健康」", systemImage: "heart")
+                                .frame(maxWidth: .infinity)
+                        }
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.large)
+                    .disabled(healthBusy)
+                }
+                Text("只写训练摘要（划船类型、时长、距离、能量）；1 Hz 曲线仍留在本机与 CSV。")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
