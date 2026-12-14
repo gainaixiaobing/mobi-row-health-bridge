@@ -103,6 +103,7 @@ struct HistoryDetailView: View {
     @State private var samples: [StoredRowingSample] = []
     @State private var exportURL: URL?
     @State private var healthExportedAt: Date?
+    @AppStorage(AppSettings.phoneHealthExportKey) private var phoneHealthExportEnabled = false
     @State private var healthBusy = false
     @State private var didLoad = false
 
@@ -252,6 +253,14 @@ struct HistoryDetailView: View {
                     Text("结束这一轮后可以写入「健康」。")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
+                } else if !phoneHealthExportEnabled {
+                    Text("手机写「健康」已关闭（默认）。有 Apple Watch 时由手表写。")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                    Text("需要由手机写时，请在「设置」打开「没有手表时，由手机写入健康」。")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 } else {
                     Button {
                         healthBusy = true

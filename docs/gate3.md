@@ -1,6 +1,9 @@
 # Gate 3 · 写入 Apple 健康
 
-2026-12-14 · 状态：**代码完成、编译通过；待真机授权验证**
+2026-12-14 · 状态：**已签名安装、已启动；待真机授权验证**
+
+> **Gate 4 v1 起（2026-12-14）**：手机默认**不再**自动写 workout；详情页的「写入「健康」」也默认收起。
+> 需要没有手表时由手机写：到 App「设置」打开「没有手表时，由手机写入「健康」」。有手表时由手表 `HKWorkoutSession` 写一条。
 
 上一道门：[Gate 2 · iOS 只读 MVP](gate2.md)。协议见 [protocol-notes.md](protocol-notes.md)。
 
@@ -60,14 +63,13 @@ xcodebuild -project MobiRowHealthBridge.xcodeproj -scheme MobiRowHealthBridge \
 # ** BUILD SUCCEEDED **
 ```
 
-**真机签名**：`xcodebuild -allowProvisioningUpdates` 仍然报 `No Accounts`（`~/Library/Preferences/com.apple.dt.Xcode` 里有一个免费团队条目，但 xcodebuild 拿不到账号会话）。
-需要在 **Xcode → Settings → Accounts** 登录 Apple ID 后，由 Xcode GUI 或再次运行 xcodebuild 完成签名。
+**真机签名 / 安装（2026-12-14 22:39）**：Apple ID 登录后，`xcodebuild -allowProvisioningUpdates -allowProvisioningDeviceRegistration` 用 Personal Team（`S5Z9B3C8TN`）签名成功（entitlements 含 `com.apple.developer.healthkit`）。`devicectl device install app` 安装、`devicectl device process launch` 启动都成功，截图确认进入「划船」扫描页。
 
-**尚未做**：真机上授权、写一条训练、在健康 App 里核对。
+**尚未做**：真机上授权、写一条训练、在健康 App 里核对。（划船机休眠，按用户要求明天再测。）
 
 ## 6. 真机验收步骤
 
-1. Xcode 登录 Apple ID，选中 iPhone，Run；Team 需在开发者后台为该 Bundle ID 打开 HealthKit 能力。
+1. 已登录 Apple ID、已安装到 iPhone 13（2026-12-14）；健康 App 的授权和核对待做。
 2. 完成一轮划船 → 结束本轮 → 历史 → 详情 → 点「写入「健康」」→ 允许写入训练。
 3. 打开健康 App → 浏览 → 活动 → 训练，确认出现一条「划船」，时长/能量/距离与详情页一致。
 4. 回到 App，详情页应显示「已写入「健康」」；再点不会重复写入。

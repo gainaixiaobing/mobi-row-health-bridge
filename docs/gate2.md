@@ -15,8 +15,8 @@ README 路线图里 Gate 2 是下一道门：iOS 只读 MVP，包含**连接、�
 - `xcodebuild` 的 generic iOS 构建（`BUILD SUCCEEDED`）；
 - 曾在**临时** Mac Catalyst 构建上连真机 `MB-MRH-DECA35CB` 做过一次连接 / 实时 / 落库 / 历史 / CSV 冒烟（同一份 CoreBluetooth 代码）；那是验证手段，**不是交付物，现已从工程中移除**。
 
-**还不算过了 Gate 2**：还没有在 iPhone 上安装（Xcode 的 Accounts 是空的，自动签名报 `No Accounts`），
-也还没有跑完「连续 30 分钟不丢帧」的验收。验收步骤见文末。
+**还不算过了 Gate 2**：2026-12-14 晚间已登录 Xcode 的 Apple ID、完成带签名构建并安装/启动到 iPhone 13；
+但还没有跑完「连续 30 分钟不丢帧」的实机验收。验收步骤见文末。
 
 ## 1. 交付物
 
@@ -108,7 +108,7 @@ xcodebuild -project MobiRowHealthBridge.xcodeproj -scheme MobiRowHealthBridge \
 > 交付物是 iOS-only：`project.yml` 与生成的 xcodeproj 里 `SUPPORTS_MACCATALYST = NO`，platform 只有 iOS（SDKROOT iphoneos，TARGETED_DEVICE_FAMILY=1）。
 > 验证期间曾临时开启 Mac Catalyst 在真机上做 CoreBluetooth 冒烟；**验证完已把它移除**，不要把它当作交付 App。
 
-> **未在 iPhone 上安装**：Xcode 的 Accounts 列表为空（`No Accounts`），无法自动签名，详见 5.4。
+> **iPhone 安装已通过（2026-12-14）**：Xcode 的 Apple ID 已登录，`xcodebuild -allowProvisioningUpdates` 签名成功，`devicectl device install app` 并启动成功；仍待 30 分钟实机验收。
 
 > 本机 DSH 环境里 Swift 的微距插件子进程会被宿主沙箱拦住（`swift-plugin-server produced malformed response`），
 > 因此 `project.yml` 的 `OTHER_SWIFT_FLAGS` 加了 `-disable-sandbox`；普通 Xcode 环境不需要它。
@@ -141,7 +141,7 @@ xcodebuild -project MobiRowHealthBridge.xcodeproj -scheme MobiRowHealthBridge \
 
 ### 5.5 尚未完成
 
-- **iPhone 真机安装**：`xcodebuild -allowProvisioningUpdates -allowProvisioningDeviceRegistration` 失败：`No Accounts: Add a new account in Accounts settings`；`~/Library/Preferences/com.apple.dt.Xcode` 的 Apple ID 列表为空。已有的一张 provisioning profile 是另一个 App（`com.gainaixiaobing.bpbridge`），没有拿来复用。
+- **iPhone 真机安装**：✅ 2026-12-14 22:39 完成。登录 Apple ID 后 `xcodebuild -allowProvisioningUpdates -allowProvisioningDeviceRegistration` 用 Personal Team（`S5Z9B3C8TN`）签名成功；已用 `devicectl device install app` 安装并 `devicectl device process launch` 启动到 iPhone 13；截图确认进入「划船」扫描页。划船机当时休眠，未发现设备 → 按用户要求明天再测。
 - **连续 30 分钟不丢帧**：还没跑（上述只是分钟级实机冒烟）；因此 Gate 2 状态保持 🟡。
 - 没在 iPhone 上看后台 / 锁屏时 BLE 是否常驻；`bluetooth-central` 已配置但没有长时间验证。
 - 2AD3 / 2ADA 的状态语义、型号 ID 9 的市场名，仍未验证。
@@ -149,7 +149,7 @@ xcodebuild -project MobiRowHealthBridge.xcodeproj -scheme MobiRowHealthBridge \
 
 ## 6. 接下来怎么做（iOS 验收）
 
-1. Xcode → Settings → Accounts 登录 Apple ID（或直接打开 `MobiRowHealthBridge.xcodeproj` 让 Xcode 引导）。
+1. Xcode 的 Apple ID 已登录（2026-12-14）。打开 `MobiRowHealthBridge.xcodeproj`，选已连接的 iPhone 13。
 2. 选已连接的 iPhone 13，Run（Team 已写在工程里：S5Z9B3C8TN）。首次启动允许蓝牙。
 3. 拉 3–5 下把手 → App 点「扫描划船机」→ 点 `MB-MRH-DECA35CB` → 开始划。
 4. 连续划 30 分钟：在「数据诊断」看 `解码失败` 是否为 0、最大帧间隔是否 ~1 秒、`>2.5 s 的间隔` 是否为 0。

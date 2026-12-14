@@ -25,6 +25,11 @@ struct RootView: View {
                 HistoryView()
             }
             .tabItem { Label("历史", systemImage: "clock.arrow.circlepath") }
+
+            NavigationStack {
+                SettingsView()
+            }
+            .tabItem { Label("设置", systemImage: "gearshape") }
         }
     }
 }

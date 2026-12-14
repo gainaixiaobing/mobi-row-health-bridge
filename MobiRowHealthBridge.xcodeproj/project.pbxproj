@@ -7,23 +7,45 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0B09E2AA6EDFBFFF384D3423 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6E20D42F945AFCB198996A8 /* AppSettings.swift */; };
+		1B7F39D0D1D00C5E597C9E75 /* RowingModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01B00FA9BB0F3ACF45F4F5FE /* RowingModels.swift */; };
 		1E99BADA5BA108DB81FDEF38 /* RowerFrame.swift in Sources */ = {isa = PBXBuildFile; fileRef = 694310C88376978721AEFE69 /* RowerFrame.swift */; };
 		297A8A6564459166D94E8CD4 /* LiveView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77D133DE1906FE8044EFC7C2 /* LiveView.swift */; };
+		329B544FBCD45C8284F06401 /* MobiRowWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50A9344513D68BC1D84C5336 /* MobiRowWatchApp.swift */; };
 		32DEBE6DDC7527E37147E872 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8B1A895D29611B6100086DA0 /* Assets.xcassets */; };
 		34A12AF522FFF4CC9322DA8D /* SessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3EB7C110BD5153898C1E45E /* SessionStore.swift */; };
+		3F3D2FAF3BA010C633034BEC /* RowingRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 645FC569F092F45565923B67 /* RowingRecorder.swift */; };
 		5AB12EC11856C38A461150D7 /* RowingRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 645FC569F092F45565923B67 /* RowingRecorder.swift */; };
+		66D9863B704E9FDE046C00B7 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5D9C782213E3B0CFACD5931 /* SettingsView.swift */; };
 		6ED7113FFEFEC15FA4128ACA /* RowerModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0BFC2EF554E1C941B70E2A5 /* RowerModel.swift */; };
+		7C7C0C3B2A445AD2BB0B5861 /* SessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B3EB7C110BD5153898C1E45E /* SessionStore.swift */; };
 		824973171F259E20875DA2BB /* libMobiRowerCore.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 3E5D49DCEAC796434165F66A /* libMobiRowerCore.a */; };
+		9350ABA42B2E5353DA9A4CE0 /* WatchModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71814D7AF2F90F121CA7E694 /* WatchModel.swift */; };
+		952B988AD5A525E321B7178E /* CSVExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC523E623BC3F5CF21715C3A /* CSVExporter.swift */; };
 		A1B97DA78441FD3EFBCDEAB3 /* RowingModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01B00FA9BB0F3ACF45F4F5FE /* RowingModels.swift */; };
+		A1F2C161513AE27C14D7F683 /* RowerBLEClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD7B7FC3102FFEF184815EEB /* RowerBLEClient.swift */; };
+		AEC25DD4A1A19786D7A40D76 /* RowerFrame.swift in Sources */ = {isa = PBXBuildFile; fileRef = 694310C88376978721AEFE69 /* RowerFrame.swift */; };
 		BE6C9F36CC9DC76E895FE9EE /* SharedComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDEDE75C929B92CE4B412202 /* SharedComponents.swift */; };
+		C17BB3EEA82E775C9596234B /* WorkoutSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9ED22130BCD5998CDE93CB6 /* WorkoutSummary.swift */; };
 		CE6874AA138AEF32EBA81B39 /* MobiRowHealthBridgeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4B9CD9A305B1D544F653344 /* MobiRowHealthBridgeApp.swift */; };
+		CF61AF0843AD04514C2FCD2B /* HealthKitWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = B39DD711A50D85204B3B08A1 /* HealthKitWriter.swift */; };
+		D3797F6EFE6432B3F8177817 /* WorkoutSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9ED22130BCD5998CDE93CB6 /* WorkoutSummary.swift */; };
 		DFB0937C87AB1E6C7319E0D7 /* CSVExporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC523E623BC3F5CF21715C3A /* CSVExporter.swift */; };
-		E1F2A3B4C5D6E7F8091A2B3C /* WorkoutSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0E1F2A3B4C5D6E7F8091A2B /* WorkoutSummary.swift */; };
+		E0182AA5877C39F1B762D197 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 17C7964D83F6586F41F327ED /* Assets.xcassets */; };
 		F78E688D891F20F8D984EB1D /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7281AF0B4F1322DCA4C3A615 /* HistoryView.swift */; };
-		B8C9D0E1F2A3B4C5D6E7F809 /* HealthKitWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7B8C9D0E1F2A3B4C5D6E7F8 /* HealthKitWriter.swift */; };
+		F8D7BB69C58F20C37C4B38F6 /* RowerBLEClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD7B7FC3102FFEF184815EEB /* RowerBLEClient.swift */; };
+		F900D2FA2FEC1B92B6517E74 /* WatchViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB73379B9FF4C9B78E70958A /* WatchViews.swift */; };
+		FF323169C74AC0D5D18AE9CB /* libMobiRowerCoreWatch.a in Frameworks */ = {isa = PBXBuildFile; fileRef = F522ECBFC87981D1082B5EF5 /* libMobiRowerCoreWatch.a */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		296C95725C607B99BA6E96D6 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = DFFE41965E1D613D562FBA78 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A346146C2EFEDC8FDF9FEA8A;
+			remoteInfo = MobiRowerCoreWatch;
+		};
 		B32126E2B5497272C5F79DD5 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = DFFE41965E1D613D562FBA78 /* Project object */;
@@ -34,22 +56,32 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		0078F6161E7A17C4051D1935 /* MobiRowWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MobiRowWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		01B00FA9BB0F3ACF45F4F5FE /* RowingModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RowingModels.swift; sourceTree = "<group>"; };
+		17C7964D83F6586F41F327ED /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		3E5D49DCEAC796434165F66A /* libMobiRowerCore.a */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = archive.ar; path = libMobiRowerCore.a; sourceTree = BUILT_PRODUCTS_DIR; };
+		50A9344513D68BC1D84C5336 /* MobiRowWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MobiRowWatchApp.swift; sourceTree = "<group>"; };
 		645FC569F092F45565923B67 /* RowingRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RowingRecorder.swift; sourceTree = "<group>"; };
 		694310C88376978721AEFE69 /* RowerFrame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RowerFrame.swift; sourceTree = "<group>"; };
+		6A1F947D51E4F384E5B4CD74 /* MobiRowWatch.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MobiRowWatch.entitlements; sourceTree = "<group>"; };
+		71814D7AF2F90F121CA7E694 /* WatchModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchModel.swift; sourceTree = "<group>"; };
 		7281AF0B4F1322DCA4C3A615 /* HistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryView.swift; sourceTree = "<group>"; };
-		A7B8C9D0E1F2A3B4C5D6E7F8 /* HealthKitWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthKitWriter.swift; sourceTree = "<group>"; };
-		C9D0E1F2A3B4C5D6E7F8091A /* MobiRowHealthBridge.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MobiRowHealthBridge.entitlements; sourceTree = "<group>"; };
 		77D133DE1906FE8044EFC7C2 /* LiveView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveView.swift; sourceTree = "<group>"; };
 		8B1A895D29611B6100086DA0 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A0BFC2EF554E1C941B70E2A5 /* RowerModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RowerModel.swift; sourceTree = "<group>"; };
+		B39DD711A50D85204B3B08A1 /* HealthKitWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthKitWriter.swift; sourceTree = "<group>"; };
 		B3EB7C110BD5153898C1E45E /* SessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionStore.swift; sourceTree = "<group>"; };
 		B4B9CD9A305B1D544F653344 /* MobiRowHealthBridgeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MobiRowHealthBridgeApp.swift; sourceTree = "<group>"; };
 		BD751D782373DA36ABF7EC2B /* MobiRowHealthBridge.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MobiRowHealthBridge.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C5D9C782213E3B0CFACD5931 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		C6E20D42F945AFCB198996A8 /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
 		CC523E623BC3F5CF21715C3A /* CSVExporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CSVExporter.swift; sourceTree = "<group>"; };
-		D0E1F2A3B4C5D6E7F8091A2B /* WorkoutSummary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutSummary.swift; sourceTree = "<group>"; };
 		CDEDE75C929B92CE4B412202 /* SharedComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedComponents.swift; sourceTree = "<group>"; };
+		DB73379B9FF4C9B78E70958A /* WatchViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchViews.swift; sourceTree = "<group>"; };
+		E89D22C8B855B8EBADE1DF51 /* MobiRowHealthBridge.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = MobiRowHealthBridge.entitlements; sourceTree = "<group>"; };
+		F522ECBFC87981D1082B5EF5 /* libMobiRowerCoreWatch.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libMobiRowerCoreWatch.a; sourceTree = BUILT_PRODUCTS_DIR; };
+		F9ED22130BCD5998CDE93CB6 /* WorkoutSummary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutSummary.swift; sourceTree = "<group>"; };
+		FD7B7FC3102FFEF184815EEB /* RowerBLEClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RowerBLEClient.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -61,6 +93,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B76B9868D97FDF9428B6078D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FF323169C74AC0D5D18AE9CB /* libMobiRowerCoreWatch.a in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -68,7 +108,9 @@
 			isa = PBXGroup;
 			children = (
 				3E5D49DCEAC796434165F66A /* libMobiRowerCore.a */,
+				F522ECBFC87981D1082B5EF5 /* libMobiRowerCoreWatch.a */,
 				BD751D782373DA36ABF7EC2B /* MobiRowHealthBridge.app */,
+				0078F6161E7A17C4051D1935 /* MobiRowWatch.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -77,11 +119,12 @@
 			isa = PBXGroup;
 			children = (
 				CC523E623BC3F5CF21715C3A /* CSVExporter.swift */,
+				FD7B7FC3102FFEF184815EEB /* RowerBLEClient.swift */,
 				694310C88376978721AEFE69 /* RowerFrame.swift */,
 				01B00FA9BB0F3ACF45F4F5FE /* RowingModels.swift */,
 				645FC569F092F45565923B67 /* RowingRecorder.swift */,
 				B3EB7C110BD5153898C1E45E /* SessionStore.swift */,
-				D0E1F2A3B4C5D6E7F8091A2B /* WorkoutSummary.swift */,
+				F9ED22130BCD5998CDE93CB6 /* WorkoutSummary.swift */,
 			);
 			path = MobiRowerCore;
 			sourceTree = "<group>";
@@ -105,16 +148,30 @@
 		D2347A5705F4C771A1C45703 /* MobiRowHealthBridge */ = {
 			isa = PBXGroup;
 			children = (
+				C6E20D42F945AFCB198996A8 /* AppSettings.swift */,
 				8B1A895D29611B6100086DA0 /* Assets.xcassets */,
+				B39DD711A50D85204B3B08A1 /* HealthKitWriter.swift */,
 				7281AF0B4F1322DCA4C3A615 /* HistoryView.swift */,
-				A7B8C9D0E1F2A3B4C5D6E7F8 /* HealthKitWriter.swift */,
-				C9D0E1F2A3B4C5D6E7F8091A /* MobiRowHealthBridge.entitlements */,
 				77D133DE1906FE8044EFC7C2 /* LiveView.swift */,
+				E89D22C8B855B8EBADE1DF51 /* MobiRowHealthBridge.entitlements */,
 				B4B9CD9A305B1D544F653344 /* MobiRowHealthBridgeApp.swift */,
 				A0BFC2EF554E1C941B70E2A5 /* RowerModel.swift */,
+				C5D9C782213E3B0CFACD5931 /* SettingsView.swift */,
 				CDEDE75C929B92CE4B412202 /* SharedComponents.swift */,
 			);
 			path = MobiRowHealthBridge;
+			sourceTree = "<group>";
+		};
+		E171C3E982CF26DEE85CEEDF /* MobiRowWatch */ = {
+			isa = PBXGroup;
+			children = (
+				17C7964D83F6586F41F327ED /* Assets.xcassets */,
+				6A1F947D51E4F384E5B4CD74 /* MobiRowWatch.entitlements */,
+				50A9344513D68BC1D84C5336 /* MobiRowWatchApp.swift */,
+				71814D7AF2F90F121CA7E694 /* WatchModel.swift */,
+				DB73379B9FF4C9B78E70958A /* WatchViews.swift */,
+			);
+			path = MobiRowWatch;
 			sourceTree = "<group>";
 		};
 		F7EA51E46F25EBA33716768F = {
@@ -122,6 +179,7 @@
 			children = (
 				9EC2E419BD6E7C4D47CE1CB3 /* MobiRowerCore */,
 				D2347A5705F4C771A1C45703 /* MobiRowHealthBridge */,
+				E171C3E982CF26DEE85CEEDF /* MobiRowWatch */,
 				1CA78B9179E6ED8AAD0D68D4 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -146,6 +204,44 @@
 			productName = MobiRowerCore;
 			productReference = 3E5D49DCEAC796434165F66A /* libMobiRowerCore.a */;
 			productType = "com.apple.product-type.library.static";
+		};
+		A346146C2EFEDC8FDF9FEA8A /* MobiRowerCoreWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0125F241BB9D0B2D291FF267 /* Build configuration list for PBXNativeTarget "MobiRowerCoreWatch" */;
+			buildPhases = (
+				B5D70B62E03C9711E1110BAD /* Sources */,
+				BCAA97D8B47FD4EE37855C22 /* Copy Swift Objective-C Interface Header */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MobiRowerCoreWatch;
+			packageProductDependencies = (
+			);
+			productName = MobiRowerCoreWatch;
+			productReference = F522ECBFC87981D1082B5EF5 /* libMobiRowerCoreWatch.a */;
+			productType = "com.apple.product-type.library.static";
+		};
+		DB8B1A1D1758382721E1477D /* MobiRowWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4318CE3B4FE16846A925B245 /* Build configuration list for PBXNativeTarget "MobiRowWatch" */;
+			buildPhases = (
+				AB2A7C975D4FF64BCD643725 /* Sources */,
+				13B6691E466C0A1FC62E9BA4 /* Resources */,
+				B76B9868D97FDF9428B6078D /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				BD2778F4988832A6822F6E04 /* PBXTargetDependency */,
+			);
+			name = MobiRowWatch;
+			packageProductDependencies = (
+			);
+			productName = MobiRowWatch;
+			productReference = 0078F6161E7A17C4051D1935 /* MobiRowWatch.app */;
+			productType = "com.apple.product-type.application";
 		};
 		E0EAE8701DF07337B5B0BED8 /* MobiRowHealthBridge */ = {
 			isa = PBXNativeTarget;
@@ -176,6 +272,10 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 2720;
 				TargetAttributes = {
+					DB8B1A1D1758382721E1477D = {
+						DevelopmentTeam = S5Z9B3C8TN;
+						ProvisioningStyle = Automatic;
+					};
 					E0EAE8701DF07337B5B0BED8 = {
 						DevelopmentTeam = S5Z9B3C8TN;
 						ProvisioningStyle = Automatic;
@@ -197,12 +297,22 @@
 			projectRoot = "";
 			targets = (
 				35047C65BFF0635445377F3E /* MobiRowerCore */,
+				A346146C2EFEDC8FDF9FEA8A /* MobiRowerCoreWatch */,
+				DB8B1A1D1758382721E1477D /* MobiRowWatch */,
 				E0EAE8701DF07337B5B0BED8 /* MobiRowHealthBridge */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		13B6691E466C0A1FC62E9BA4 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E0182AA5877C39F1B762D197 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		171FB69F62DD261309241EA8 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -230,6 +340,22 @@
 			shellPath = /bin/sh;
 			shellScript = "ditto \"${SCRIPT_INPUT_FILE_0}\" \"${SCRIPT_OUTPUT_FILE_0}\"\n";
 		};
+		BCAA97D8B47FD4EE37855C22 /* Copy Swift Objective-C Interface Header */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+				"$(DERIVED_SOURCES_DIR)/$(SWIFT_OBJC_INTERFACE_HEADER_NAME)",
+			);
+			name = "Copy Swift Objective-C Interface Header";
+			outputPaths = (
+				"$(BUILT_PRODUCTS_DIR)/include/$(PRODUCT_MODULE_NAME)/$(SWIFT_OBJC_INTERFACE_HEADER_NAME)",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "ditto \"${SCRIPT_INPUT_FILE_0}\" \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+		};
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -238,11 +364,12 @@
 			buildActionMask = 2147483647;
 			files = (
 				DFB0937C87AB1E6C7319E0D7 /* CSVExporter.swift in Sources */,
+				F8D7BB69C58F20C37C4B38F6 /* RowerBLEClient.swift in Sources */,
 				1E99BADA5BA108DB81FDEF38 /* RowerFrame.swift in Sources */,
 				A1B97DA78441FD3EFBCDEAB3 /* RowingModels.swift in Sources */,
 				5AB12EC11856C38A461150D7 /* RowingRecorder.swift in Sources */,
 				34A12AF522FFF4CC9322DA8D /* SessionStore.swift in Sources */,
-				E1F2A3B4C5D6E7F8091A2B3C /* WorkoutSummary.swift in Sources */,
+				C17BB3EEA82E775C9596234B /* WorkoutSummary.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -250,18 +377,49 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				0B09E2AA6EDFBFFF384D3423 /* AppSettings.swift in Sources */,
+				CF61AF0843AD04514C2FCD2B /* HealthKitWriter.swift in Sources */,
 				F78E688D891F20F8D984EB1D /* HistoryView.swift in Sources */,
-				B8C9D0E1F2A3B4C5D6E7F809 /* HealthKitWriter.swift in Sources */,
 				297A8A6564459166D94E8CD4 /* LiveView.swift in Sources */,
 				CE6874AA138AEF32EBA81B39 /* MobiRowHealthBridgeApp.swift in Sources */,
 				6ED7113FFEFEC15FA4128ACA /* RowerModel.swift in Sources */,
+				66D9863B704E9FDE046C00B7 /* SettingsView.swift in Sources */,
 				BE6C9F36CC9DC76E895FE9EE /* SharedComponents.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AB2A7C975D4FF64BCD643725 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				329B544FBCD45C8284F06401 /* MobiRowWatchApp.swift in Sources */,
+				9350ABA42B2E5353DA9A4CE0 /* WatchModel.swift in Sources */,
+				F900D2FA2FEC1B92B6517E74 /* WatchViews.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B5D70B62E03C9711E1110BAD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				952B988AD5A525E321B7178E /* CSVExporter.swift in Sources */,
+				A1F2C161513AE27C14D7F683 /* RowerBLEClient.swift in Sources */,
+				AEC25DD4A1A19786D7A40D76 /* RowerFrame.swift in Sources */,
+				1B7F39D0D1D00C5E597C9E75 /* RowingModels.swift in Sources */,
+				3F3D2FAF3BA010C633034BEC /* RowingRecorder.swift in Sources */,
+				7C7C0C3B2A445AD2BB0B5861 /* SessionStore.swift in Sources */,
+				D3797F6EFE6432B3F8177817 /* WorkoutSummary.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		BD2778F4988832A6822F6E04 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A346146C2EFEDC8FDF9FEA8A /* MobiRowerCoreWatch */;
+			targetProxy = 296C95725C607B99BA6E96D6 /* PBXContainerItemProxy */;
+		};
 		BD7750C604DF6FD93A03FDE5 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 35047C65BFF0635445377F3E /* MobiRowerCore */;
@@ -296,6 +454,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = MobiRowHealthBridge/MobiRowHealthBridge.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
@@ -303,7 +462,6 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = MobiRowHealthBridge/Info.plist;
-				CODE_SIGN_ENTITLEMENTS = MobiRowHealthBridge/MobiRowHealthBridge.entitlements;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -379,12 +537,38 @@
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 			};
 			name = Debug;
+		};
+		820ECB078439E6009B26D35B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = MobiRowWatch/MobiRowWatch.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = S5Z9B3C8TN;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = MobiRowWatch/Info.plist;
+				MARKETING_VERSION = 0.4.0;
+				OTHER_LDFLAGS = (
+					"-lsqlite3",
+					"-ObjC",
+				);
+				OTHER_SWIFT_FLAGS = "-disable-sandbox";
+				PRODUCT_BUNDLE_IDENTIFIER = com.gainaixiaobing.mobirowhealthbridge.watchkitapp;
+				PRODUCT_NAME = MobiRowWatch;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
 		};
 		9253778AEDCACFCC70C99CC4 /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -456,7 +640,6 @@
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 5.0;
@@ -468,6 +651,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = MobiRowHealthBridge/MobiRowHealthBridge.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
@@ -475,7 +659,6 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = MobiRowHealthBridge/Info.plist;
-				CODE_SIGN_ENTITLEMENTS = MobiRowHealthBridge/MobiRowHealthBridge.entitlements;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -495,14 +678,93 @@
 			};
 			name = Debug;
 		};
+		CF60F7495B6B0A055ABD4DB6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				DEFINES_MODULE = YES;
+				OTHER_SWIFT_FLAGS = "-disable-sandbox";
+				PRODUCT_BUNDLE_IDENTIFIER = com.gainaixiaobing.MobiRowerCoreWatch;
+				PRODUCT_MODULE_NAME = MobiRowerCore;
+				PRODUCT_NAME = MobiRowerCoreWatch;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+		F4F65C1A8B14CC2258E4C8CE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				DEFINES_MODULE = YES;
+				OTHER_SWIFT_FLAGS = "-disable-sandbox";
+				PRODUCT_BUNDLE_IDENTIFIER = com.gainaixiaobing.MobiRowerCoreWatch;
+				PRODUCT_MODULE_NAME = MobiRowerCore;
+				PRODUCT_NAME = MobiRowerCoreWatch;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		FFE56EBDD36F47191D68A5BE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = MobiRowWatch/MobiRowWatch.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = S5Z9B3C8TN;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = MobiRowWatch/Info.plist;
+				MARKETING_VERSION = 0.4.0;
+				OTHER_LDFLAGS = (
+					"-lsqlite3",
+					"-ObjC",
+				);
+				OTHER_SWIFT_FLAGS = "-disable-sandbox";
+				PRODUCT_BUNDLE_IDENTIFIER = com.gainaixiaobing.mobirowhealthbridge.watchkitapp;
+				PRODUCT_NAME = MobiRowWatch;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		0125F241BB9D0B2D291FF267 /* Build configuration list for PBXNativeTarget "MobiRowerCoreWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F4F65C1A8B14CC2258E4C8CE /* Debug */,
+				CF60F7495B6B0A055ABD4DB6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		10F997777F63F2C326C829A9 /* Build configuration list for PBXNativeTarget "MobiRowerCore" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				9253778AEDCACFCC70C99CC4 /* Debug */,
 				07243AC3C04A71CBEA931AD7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		4318CE3B4FE16846A925B245 /* Build configuration list for PBXNativeTarget "MobiRowWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FFE56EBDD36F47191D68A5BE /* Debug */,
+				820ECB078439E6009B26D35B /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

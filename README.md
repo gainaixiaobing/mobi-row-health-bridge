@@ -15,9 +15,9 @@
 | Gate 0 协议侦察 | ✅ 实机完成：V2 / MRH 平台，**标准 FTMS** |
 | Gate 1 帧解码 | ✅ `2AD1` 25 字节布局自洽，131 帧实机验证 |
 | macOS 探头 `scripts/probe.swift` | ✅ 扫描 / 连接 / 读身份 / 录 `2AD1` |
-| Gate 2 iOS 只读 MVP | 🟡 已实现并编译；待 iPhone 安装 + 30 分钟实机验收 |
-| Gate 3 写入「健康」 | 🟡 代码完成、编译通过；待真机授权验证 |
-| Gate 4 watchOS 联动 | ⬜ 未开始（范围见 [docs/vision.md](docs/vision.md)） |
+| Gate 2 iOS 只读 MVP | 🟡 已安装到 iPhone 并启动；待 30 分钟实机验收 |
+| Gate 3 写入「健康」 | 🟡 已安装到 iPhone；待真机授权验证 |
+| Gate 4 watchOS 联动 | 🟡 M1 软件骨架完成、编译通过；未装表验证 |
 
 ## 这台设备（实测）
 
@@ -55,9 +55,9 @@
 |---|---|---|
 | Gate 0 | ✅ | 服务表、身份、能力位 |
 | Gate 1 | ✅ | `2AD1` 布局、样本帧、自洽校验 |
-| Gate 2 | 🟡 | iOS 只读 MVP：连接、实时、历史、CSV（代码 + 单测完成；待 30 分钟实机验收） |
-| Gate 3 | 🟡 | 写入「健康」：`HKWorkout(.rowing)` + 能量 / 距离（iOS 18+）；代码完成，待真机授权 |
-| Gate 4 | ⬜ | watchOS 联动：手表直连器材 + `HKWorkoutSession`，一条训练同时含心率与划船数据 |
+| Gate 2 | 🟡 | iOS 只读 MVP：连接、实时、历史、CSV（已安装；待 30 分钟实机验收） |
+| Gate 3 | 🟡 | 写入「健康」：`HKWorkout(.rowing)` + 能量 / 距离（iOS 18+）；已安装，待真机授权 |
+| Gate 4 | 🟡 | watchOS 联动：M1 软件骨架（共享 BLE 客户端 + watchOS 三屏 + HKWorkoutSession）；未装表验收 |
 
 **不做**：调阻（硬件没有）、跑步机电机控制、云端同步、账号体系、GymKit（硬件不支持）。
 
@@ -75,7 +75,7 @@ swift scripts/probe.swift connect name:MB-MRH      # 连接、读身份、订阅
 
 > 交付目标：**iOS 17+ / iPhone-only**。工程未启用 Mac Catalyst（`SUPPORTS_MACCATALYST = NO`）。
 
-用 Xcode 打开 `MobiRowHealthBridge.xcodeproj`（先在 Settings → Accounts 登录 Apple ID）→ 选 iPhone → Run。
+用 Xcode 打开 `MobiRowHealthBridge.xcodeproj` → 选已连接的 iPhone 13 → Run（Apple ID 已于 2026-12-14 登录，带签名构建与安装已通过）。
 先拉 3–5 下把手唤醒 → 点「扫描划船机」→ 点 `MB-MRH-DECA35CB` → 开始划。
 实时仪表盘、历史详情、CSV 导出与 30 分钟验收步骤见 [docs/gate2.md](docs/gate2.md)。
 
@@ -92,6 +92,7 @@ swift test --package-path MobiRowerCore --disable-sandbox \
 - [docs/gate0-report.md](docs/gate0-report.md) —— 这次实测做了什么、结论与交接清单
 - [docs/gate2.md](docs/gate2.md) —— Gate 2 iOS 只读 MVP：规则、数据结构、验证与验收步骤
 - [docs/gate3.md](docs/gate3.md) —— Gate 3 写「健康」：写入规则、去重、权限与真机验收
+- [docs/gate4.md](docs/gate4.md) —— Gate 4 watchOS M1：共享 BLE 层、三屏、HKWorkoutSession、手机写健康默认关闭
 - [docs/vision.md](docs/vision.md) —— 产品愿景与 v1 范围：watchOS 联动、数据归属、验收标准
 - [docs/device.md](docs/device.md) —— 设备事实与已知行为
 

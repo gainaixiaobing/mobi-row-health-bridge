@@ -23,6 +23,50 @@ targets:
         DEFINES_MODULE: YES
         OTHER_SWIFT_FLAGS: "-disable-sandbox"
 
+
+  MobiRowerCoreWatch:
+    type: library.static
+    platform: watchOS
+    deploymentTarget: "10.0"
+    sources:
+      - path: MobiRowerCore/Sources/MobiRowerCore
+    settings:
+      base:
+        PRODUCT_NAME: MobiRowerCoreWatch
+        PRODUCT_MODULE_NAME: MobiRowerCore
+        SWIFT_VERSION: "5.0"
+        SWIFT_STRICT_CONCURRENCY: minimal
+        DEFINES_MODULE: YES
+        OTHER_SWIFT_FLAGS: "-disable-sandbox"
+
+  MobiRowWatch:
+    type: application
+    platform: watchOS
+    deploymentTarget: "10.0"
+    sources:
+      - path: MobiRowWatch
+        excludes:
+          - Info.plist
+    dependencies:
+      - target: MobiRowerCoreWatch
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.gainaixiaobing.mobirowhealthbridge.watchkitapp
+        PRODUCT_NAME: MobiRowWatch
+        INFOPLIST_FILE: MobiRowWatch/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: MobiRowWatch/MobiRowWatch.entitlements
+        TARGETED_DEVICE_FAMILY: "4"
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: S5Z9B3C8TN
+        SWIFT_VERSION: "5.0"
+        SWIFT_STRICT_CONCURRENCY: minimal
+        MARKETING_VERSION: "0.4.0"
+        CURRENT_PROJECT_VERSION: "1"
+        OTHER_LDFLAGS: "-lsqlite3"
+        OTHER_SWIFT_FLAGS: "-disable-sandbox"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+
   MobiRowHealthBridge:
     type: application
     platform: iOS
@@ -67,4 +111,10 @@ schemes:
       targets:
         MobiRowerCore: all
     test:
+      config: Debug
+  MobiRowWatch:
+    build:
+      targets:
+        MobiRowWatch: all
+    run:
       config: Debug
