@@ -81,7 +81,11 @@ public final class SessionStore {
             avg_cadence_spm REAL NOT NULL DEFAULT 0,
             peak_cadence_spm REAL NOT NULL DEFAULT 0,
             avg_power_w REAL NOT NULL DEFAULT 0,
-            peak_power_w INTEGER NOT NULL DEFAULT 0
+            peak_power_w INTEGER NOT NULL DEFAULT 0,
+            baseline_duration_s INTEGER NOT NULL DEFAULT 0,
+            baseline_distance_m INTEGER NOT NULL DEFAULT 0,
+            baseline_strokes INTEGER NOT NULL DEFAULT 0,
+            baseline_kcal INTEGER NOT NULL DEFAULT 0
         )
         """)
         try execute("""
@@ -109,7 +113,32 @@ public final class SessionStore {
             exported_at REAL NOT NULL
         )
         """)
-        try execute("PRAGMA user_version = 2")
+        // v3: add attach-baseline columns to databases created by older builds.
+        // Existing rows default to a zero baseline, so their stored totals remain valid.
+        try addMissingBaselineColumns()
+        try execute("PRAGMA user_version = 3")
+    }
+
+    private func addMissingBaselineColumns() throws {
+        var existing: Set<String> = []
+        do {
+            let statement = try prepare("PRAGMA table_info(sessions)")
+            defer { sqlite3_finalize(statement) }
+            while sqlite3_step(statement) == SQLITE_ROW {
+                if let nameText = sqlite3_column_text(statement, 1) {
+                    existing.insert(String(cString: nameText))
+                }
+            }
+        }
+        let columns: [(name: String, definition: String)] = [
+            ("baseline_duration_s", "INTEGER NOT NULL DEFAULT 0"),
+            ("baseline_distance_m", "INTEGER NOT NULL DEFAULT 0"),
+            ("baseline_strokes", "INTEGER NOT NULL DEFAULT 0"),
+            ("baseline_kcal", "INTEGER NOT NULL DEFAULT 0"),
+        ]
+        for column in columns where !existing.contains(column.name) {
+            try execute("ALTER TABLE sessions ADD COLUMN \(column.name) \(column.definition)")
+        }
     }
 
     // MARK: - Commands
@@ -142,6 +171,10 @@ public final class SessionStore {
         guard try session(id: sessionID) != nil else { throw SessionStoreError.notFound }
 
         return try inTransaction {
+            // The first stored sample defines the session's attach baseline:
+            // session deltas are measured from the device counters at this point.
+            try seedBaselineIfEmpty(sessionID: sessionID, sample: sample)
+
             let sql = """
             INSERT INTO samples (
                 session_id, recorded_at, elapsed_s, cadence_spm, strokes, distance_m,
@@ -224,14 +257,35 @@ public final class SessionStore {
         return sqlite3_changes(db) > 0
     }
 
+    /// Sets the baseline columns from the first sample of a session. No-op once
+    /// the session already has at least one stored sample.
+    private func seedBaselineIfEmpty(sessionID: UUID, sample: RowerSample) throws {
+        let sql = """
+        UPDATE sessions SET
+            baseline_duration_s = ?1,
+            baseline_distance_m = ?2,
+            baseline_strokes = ?3,
+            baseline_kcal = ?4
+        WHERE id = ?5 AND NOT EXISTS (SELECT 1 FROM samples WHERE session_id = ?5)
+        """
+        let statement = try prepare(sql)
+        defer { sqlite3_finalize(statement) }
+        sqlite3_bind_int64(statement, 1, Int64(sample.durationS))
+        sqlite3_bind_int64(statement, 2, Int64(sample.distanceM))
+        sqlite3_bind_int64(statement, 3, Int64(sample.strokes))
+        sqlite3_bind_int64(statement, 4, Int64(sample.kcal))
+        bindText(statement, 5, sessionID.uuidString)
+        try stepDone(statement)
+    }
+
     private func refreshSummary(sessionID: UUID) throws {
         let sql = """
         UPDATE sessions SET
             sample_count = (SELECT COUNT(*) FROM samples WHERE session_id = ?1),
-            duration_s = (SELECT COALESCE(MAX(duration_s), 0) FROM samples WHERE session_id = ?1),
-            distance_m = (SELECT COALESCE(MAX(distance_m), 0) FROM samples WHERE session_id = ?1),
-            strokes = (SELECT COALESCE(MAX(strokes), 0) FROM samples WHERE session_id = ?1),
-            kcal = (SELECT COALESCE(MAX(kcal), 0) FROM samples WHERE session_id = ?1),
+            duration_s = MAX(0, (SELECT COALESCE(MAX(duration_s), 0) FROM samples WHERE session_id = ?1) - baseline_duration_s),
+            distance_m = MAX(0, (SELECT COALESCE(MAX(distance_m), 0) FROM samples WHERE session_id = ?1) - baseline_distance_m),
+            strokes = MAX(0, (SELECT COALESCE(MAX(strokes), 0) FROM samples WHERE session_id = ?1) - baseline_strokes),
+            kcal = MAX(0, (SELECT COALESCE(MAX(kcal), 0) FROM samples WHERE session_id = ?1) - baseline_kcal),
             avg_cadence_spm = (SELECT COALESCE(AVG(cadence_spm), 0) FROM samples WHERE session_id = ?1),
             peak_cadence_spm = (SELECT COALESCE(MAX(cadence_spm), 0) FROM samples WHERE session_id = ?1),
             avg_power_w = (SELECT COALESCE(AVG(power_w), 0) FROM samples WHERE session_id = ?1),
@@ -249,7 +303,8 @@ public final class SessionStore {
     public func allSessions() throws -> [RowingSession] {
         let sql = """
         SELECT id, started_at, ended_at, device_name, duration_s, distance_m, strokes, kcal,
-               sample_count, avg_cadence_spm, peak_cadence_spm, avg_power_w, peak_power_w
+               sample_count, avg_cadence_spm, peak_cadence_spm, avg_power_w, peak_power_w,
+               baseline_duration_s, baseline_distance_m, baseline_strokes, baseline_kcal
         FROM sessions ORDER BY started_at DESC, id DESC
         """
         let statement = try prepare(sql)
@@ -264,7 +319,8 @@ public final class SessionStore {
     public func session(id: UUID) throws -> RowingSession? {
         let sql = """
         SELECT id, started_at, ended_at, device_name, duration_s, distance_m, strokes, kcal,
-               sample_count, avg_cadence_spm, peak_cadence_spm, avg_power_w, peak_power_w
+               sample_count, avg_cadence_spm, peak_cadence_spm, avg_power_w, peak_power_w,
+               baseline_duration_s, baseline_distance_m, baseline_strokes, baseline_kcal
         FROM sessions WHERE id = ? LIMIT 1
         """
         let statement = try prepare(sql)
@@ -388,7 +444,11 @@ public final class SessionStore {
             avgCadenceSpm: sqlite3_column_double(statement, 9),
             peakCadenceSpm: sqlite3_column_double(statement, 10),
             avgPowerW: sqlite3_column_double(statement, 11),
-            peakPowerW: Int(sqlite3_column_int64(statement, 12))
+            peakPowerW: Int(sqlite3_column_int64(statement, 12)),
+            baselineDurationS: Int(sqlite3_column_int64(statement, 13)),
+            baselineDistanceM: Int(sqlite3_column_int64(statement, 14)),
+            baselineStrokes: Int(sqlite3_column_int64(statement, 15)),
+            baselineKcal: Int(sqlite3_column_int64(statement, 16))
         )
     }
 

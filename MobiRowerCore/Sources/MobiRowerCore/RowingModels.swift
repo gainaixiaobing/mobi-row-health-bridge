@@ -1,7 +1,10 @@
 import Foundation
 
 /// Summary of one rowing session. `durationS` is the device-side active time
-/// (the largest value seen in the session), not the wall-clock connection time.
+/// (the largest value seen in the session minus the attach baseline), not the
+/// wall-clock connection time. `distanceM`, `strokes` and `kcal` are deltas from
+/// the same baseline. A session that joins mid-workout therefore does not credit
+/// counters that were already accumulated before the app connected.
 public struct RowingSession: Identifiable, Equatable, Sendable {
     public let id: UUID
     public let startedAt: Date
@@ -18,8 +21,31 @@ public struct RowingSession: Identifiable, Equatable, Sendable {
     /// Arithmetic mean across every stored 1 Hz notification (rest frames included).
     public var avgPowerW: Double
     public var peakPowerW: Int
+    /// Device cumulative counters captured from the session's first stored sample.
+    /// Old (schema v2) sessions migrate with zeros so their totals stay unchanged.
+    public let baselineDurationS: Int
+    public let baselineDistanceM: Int
+    public let baselineStrokes: Int
+    public let baselineKcal: Int
 
     public var isActive: Bool { endedAt == nil }
+
+    /// Converts a raw device counter into a delta for this session.
+    public func durationDelta(forCumulative seconds: Int) -> Int {
+        max(0, seconds - baselineDurationS)
+    }
+
+    public func distanceDelta(forCumulative meters: Int) -> Int {
+        max(0, meters - baselineDistanceM)
+    }
+
+    public func strokesDelta(forCumulative count: Int) -> Int {
+        max(0, count - baselineStrokes)
+    }
+
+    public func kcalDelta(forCumulative value: Int) -> Int {
+        max(0, value - baselineKcal)
+    }
 
     public init(
         id: UUID,
@@ -34,7 +60,11 @@ public struct RowingSession: Identifiable, Equatable, Sendable {
         avgCadenceSpm: Double = 0,
         peakCadenceSpm: Double = 0,
         avgPowerW: Double = 0,
-        peakPowerW: Int = 0
+        peakPowerW: Int = 0,
+        baselineDurationS: Int = 0,
+        baselineDistanceM: Int = 0,
+        baselineStrokes: Int = 0,
+        baselineKcal: Int = 0
     ) {
         self.id = id
         self.startedAt = startedAt
@@ -49,6 +79,10 @@ public struct RowingSession: Identifiable, Equatable, Sendable {
         self.peakCadenceSpm = peakCadenceSpm
         self.avgPowerW = avgPowerW
         self.peakPowerW = peakPowerW
+        self.baselineDurationS = baselineDurationS
+        self.baselineDistanceM = baselineDistanceM
+        self.baselineStrokes = baselineStrokes
+        self.baselineKcal = baselineKcal
     }
 }
 

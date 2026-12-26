@@ -33,16 +33,19 @@
 - **能量**：设备给出的 `kcal`。
 - **距离**：`distanceRowing` 在 iOS 18 才有；iOS 17 上不写距离，避免申请一个不存在的类型。
 - **心率**：本机没有传感器，暂不写；将来接 `180D` 胸带再补。
-- **不读**：`requestAuthorization(toShare:read: [])`，不申请任何读取权限。
+- **只读训练类型**：`requestAuthorization(toShare: writeTypes, read: [HKObjectType.workoutType()])`；读权限仅用于按 `ExternalUUID` 查找已写入的训练，不读取其他健康数据（2026-12-26 起；早期版本 read 为空）。
 
 ## 3. 去重
 
-`health_exports(session_id PRIMARY KEY, workout_uuid, exported_at)`：
+双层幂等（2026-12-26 起，参照 mijia-bp-health-bridge 的 `HKMetadataKeyExternalUUID` 做法）：
 
-- 一条会话最多一行；写完就把 HealthKit 返回的 `workout.uuid` 记下来；
-- 详情页据此显示「已写入」；
-- 删除会话时级联删除这行；
-- 重复点按钮不会重复写（已存在直接返回）。
+- **HealthKit 侧**：每条 `HKWorkout` 的 metadata 写入 `HKMetadataKeyExternalUUID = session.id.uuidString`（由 `RowingWorkoutSummary.externalUUID` 提供，重试稳定不变）。写入前先用 `HKSampleQuery` 按该 key 查询；已存在就直接返回已有 workout 的 `uuid`，不再新建。这样即使上一次写完 HealthKit、还没来得及写本地表就崩溃，下次也不会重复写。
+- **本地表**：`health_exports(session_id PRIMARY KEY, workout_uuid, exported_at)`：
+  - 一条会话最多一行；写完就把 HealthKit 返回的 `workout.uuid` 记下来；
+  - 详情页据此显示「已写入」；
+  - 删除会话时级联删除这行；
+  - 重复点按钮不会重复写（已存在直接返回）。
+- **并发**：`RowerModel.exportToHealth` 在 MainActor 上用 `healthExportsInFlight: Set<UUID>` 串行化同一会话的导出，并在授权 `await` 后复查本地导出表，防止并发重复写。
 
 ## 4. 权限与自动写入
 
@@ -63,7 +66,7 @@ xcodebuild -project MobiRowHealthBridge.xcodeproj -scheme MobiRowHealthBridge \
 # ** BUILD SUCCEEDED **
 ```
 
-**真机签名 / 安装（2026-12-14 22:39）**：Apple ID 登录后，`xcodebuild -allowProvisioningUpdates -allowProvisioningDeviceRegistration` 用 Personal Team（`S5Z9B3C8TN`）签名成功（entitlements 含 `com.apple.developer.healthkit`）。`devicectl device install app` 安装、`devicectl device process launch` 启动都成功，截图确认进入「划船」扫描页。
+**真机签名 / 安装（2026-12-14 22:39）**：Apple ID 登录后，`xcodebuild -allowProvisioningUpdates -allowProvisioningDeviceRegistration` 用 Personal Team（`<PERSONAL_TEAM_ID>`）签名成功（entitlements 含 `com.apple.developer.healthkit`）。`devicectl device install app` 安装、`devicectl device process launch` 启动都成功，截图确认进入「划船」扫描页。
 
 **尚未做**：真机上授权、写一条训练、在健康 App 里核对。（划船机休眠，按用户要求明天再测。）
 
@@ -78,6 +81,8 @@ xcodebuild -project MobiRowHealthBridge.xcodeproj -scheme MobiRowHealthBridge \
 ## 7. 已知限制
 
 - 在健康 App 里删掉训练后，本 App 不会自动重写；需要后续加「重新写入」（先 `removeHealthExport` 再写）。
+- 去重查询依赖健康 App 的「读取训练」授权；若用户拒绝读取权限，无法查回已有 ExternalUUID，此时仅靠本地 `health_exports` 防重复。
+- **2026-12-26 工程性修订**：新增 ExternalUUID 幂等与并发保护、核心包 46 项测试通过，但**仍未做真机授权 / 写入验证**；Gate 3 状态保持 🟡、项目保持冻结。
 - `duration` 是墙钟时长，休息时间也计入；健康 App 的圆环按它计算。
 - 能量与距离都是设备估算值，不是标定结果。
 - iOS 17 上不写距离；iOS 18+ 才有 `distanceRowing`。

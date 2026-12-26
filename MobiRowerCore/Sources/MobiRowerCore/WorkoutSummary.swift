@@ -15,6 +15,9 @@ public struct RowingWorkoutSummary: Equatable, Sendable {
     /// Only present when at least one stored sample carried a heart rate.
     public let averageHeartRate: Double?
     public let deviceName: String
+    /// Stable idempotency key written to HealthKit metadata as ExternalUUID.
+    /// Derived from the session id so retries and crash recovery reuse the same value.
+    public var externalUUID: String { sessionID.uuidString }
 
     public init(
         sessionID: UUID,
@@ -61,9 +64,12 @@ public enum RowingWorkout {
             ? nil
             : Double(heartRates.reduce(0, +)) / Double(heartRates.count)
 
-        // Device totals are cumulative maxima already summarised by the store.
-        let energy = Double(max(session.kcal, samples.map { $0.sample.kcal }.max() ?? 0))
-        let distance = Double(max(session.distanceM, samples.map { $0.sample.distanceM }.max() ?? 0))
+        // Device totals are cumulative maxima; subtract the session's attach
+        // baseline so counters accumulated before this session are not credited.
+        let maxSampleKcal = samples.map { $0.sample.kcal }.max() ?? 0
+        let maxSampleDistance = samples.map { $0.sample.distanceM }.max() ?? 0
+        let energy = Double(max(session.kcal, max(0, maxSampleKcal - session.baselineKcal)))
+        let distance = Double(max(session.distanceM, max(0, maxSampleDistance - session.baselineDistanceM)))
 
         return RowingWorkoutSummary(
             sessionID: session.id,

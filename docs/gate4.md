@@ -85,7 +85,7 @@ xcodebuild -project MobiRowHealthBridge.xcodeproj -scheme MobiRowWatch \
 # ** BUILD SUCCEEDED **
 ```
 
-另：2026-12-14 22:39 已用登录后的 Apple ID（Personal Team S5Z9B3C8TN）完成 iPhone 的签名、安装、启动（Gate 2/3 的 App）；22:49 已把 Gate 4 重构后的手机版本重新签名、安装并启动到 iPhone 13，截图确认底部新增「设置」tab。还没有装 Apple Watch。
+另：2026-12-14 22:39 已用登录后的 Apple ID（Personal Team <PERSONAL_TEAM_ID>）完成 iPhone 的签名、安装、启动（Gate 2/3 的 App）；22:49 已把 Gate 4 重构后的手机版本重新签名、安装并启动到 iPhone 13，截图确认底部新增「设置」tab。还没有装 Apple Watch。
 
 **没有验证**：watchOS App 装到 Apple Watch、真机授权、一条 workout、心率显示、150 秒自动收尾、watchOS 11+ 距离增量、自动开始的 3 秒标准。
 
@@ -104,7 +104,7 @@ xcodebuild -project MobiRowHealthBridge.xcodeproj -scheme MobiRowWatch \
 
 - 手表：**Apple Watch Series 8（45 毫米，GPS + 蜂窝网络），watchOS 26.6.1（23U95）**，型号 MNK83CH/A。版本是从 iPhone 镜像中的 Watch App → 关于本机读到的。
 - iPhone 13：iOS 27.2.1，开发者模式 Enabled；Device Hub 中 Transport 为 wired。
-- Mac：Xcode 27.2；Wi‑Fi（en0）已连（192.168.3.181），Device Hub 正常显示 iPhone 13。
+- Mac：Xcode 27.2；Wi‑Fi（en0）已连（<LAN_IP>），Device Hub 正常显示 iPhone 13。
 - `xcrun xcdevice list` 和 `xcrun devicectl list devices` 始终只有 iPhone 13 与 My Mac，**没有 Apple Watch**。
 - macOS USB 只能看到 **Apple Watch Magnetic Charging Cable**（磁力充电线）；Apple Watch 不走 USB 数据通道。
 
@@ -137,9 +137,9 @@ xcodebuild -project MobiRowHealthBridge.xcodeproj -scheme MobiRowWatch \
 
 | 动作 | 结果 |
 |---|---|
-| Device Hub → Add Device → Pair Nearby Device…（iPhone & Watch 页签） | 「Waiting to pair」约 2 分钟，手表始终不出现在列表；Mac 蓝牙只见一条未识别的 NearbyInfo（id `8C3097D4…`），无法解析成已知设备 |
+| Device Hub → Add Device → Pair Nearby Device…（iPhone & Watch 页签） | 「Waiting to pair」约 2 分钟，手表始终不出现在列表；Mac 蓝牙只见一条未识别的 NearbyInfo（id `<NEARBY_ID>`），无法解析成已知设备 |
 | Device Hub 对 iPhone 执行 Unpair → Pair（第一次） | 被拒：`kAMDUserDeniedPairingError`，errorCode 1015 / 4001 |
-| 用户插拔数据线并在 iPhone 上点「信任」后重试 Pair | **iPhone 配对成功**（CoreDevice device-9，tunnel-16 心跳正常，UDID `00008110-00016D843C91801E`） |
+| 用户插拔数据线并在 iPhone 上点「信任」后重试 Pair | **iPhone 配对成功**（CoreDevice 配对成功、tunnel 心跳正常，UDID `<IPHONE_UDID>`） |
 | 用户在手表上点「信任此电脑」 | 手表 设置 → 隐私与安全性 **仍然没有「开发者模式」** |
 | `xcrun devicectl list devices` / `xcrun xcdevice list` | 始终只有 iPhone 13 与 My Mac，**没有 Apple Watch** |
 | `~/Library/Developer/Xcode/watchOS DeviceSupport` | 从未创建 |
@@ -156,3 +156,10 @@ iPhone ↔ Mac 的配对已恢复；阻塞点在 **Xcode 27.2 ↔ watchOS 26.6.1
 3. 关注 Xcode 27.x 更新说明与论坛反馈；修复前不要反复插拔尝试。
 
 本轮只改文档，没有改源码；Gate 4 M1 代码与编译状态不变。
+
+## 10. 2026-12-26 · watchOS 断线/重连转发修正（未上表验收）
+
+- 原因：`WatchModel` 的 `ble.onState` 只处理了扫描重置，没有把断线 / 重连转给 `RowingRecorder`，导致手表端重连后的旧帧重放过滤失效、停桨提示可能被重放零帧误导。
+- 修正：`WatchModel` 记录 `lastBLEState`，状态变化统一调用 `RowingRecorder.applyConnectionTransition(from:to:)`（核心包内实现并单测覆盖）；`bleStateDidChange` 同时保留扫描重置逻辑与连接后设备名更新。手表实时页的时长 / 距离改为按会话基线取增量。
+- 核心包新增转发测试（`testForwardedDisconnectAndReconnectArmReplayFiltering`、`testConnectionTransitionIgnoresNonLinkStates`）。
+- **仍未完成**：Apple Watch 真机配对、安装、授权与 30 分钟验收均未做；Gate 4 仍为 🟡，项目保持冻结。

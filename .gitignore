@@ -1,3 +1,4 @@
+# 系统与构建产物
 .DS_Store
 .build/
 .swiftpm/
@@ -5,8 +6,29 @@ DerivedData/
 xcuserdata/
 *.xcuserstate
 out/
+
+# 由 project.yml 通过 xcodegen 生成，不入库（单一工程源）
+MobiRowHealthBridge.xcodeproj/
+
+# 本机/私密配置（绝不入库）
 device.local.md
+*.local.md
 *.local.json
+*.local-team.txt
 .env
-*.pem*.log
+.env.*
+auth.json
+
+# 证书、密钥、日志
+*.pem
+*.log
+*.p12
+*.pfx
+*.key
+*.mobileprovision
+*.cer
+*.crt
+*.keystore
+*.jks
 captures/
+secrets/

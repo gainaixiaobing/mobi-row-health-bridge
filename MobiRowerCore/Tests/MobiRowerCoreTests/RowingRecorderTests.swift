@@ -34,7 +34,13 @@ final class RowingRecorderTests: XCTestCase {
         XCTAssertEqual(recorder.activeSession?.id, id)
         XCTAssertEqual(recorder.phase, .rowing)
         XCTAssertEqual(try store.session(id: id)?.sampleCount, 1)
-        XCTAssertEqual(try store.session(id: id)?.durationS, 38)
+        // The first sample is the attach baseline, so the session starts at zero delta.
+        let started = try XCTUnwrap(store.session(id: id))
+        XCTAssertEqual(started.baselineDurationS, 38)
+        XCTAssertEqual(started.baselineDistanceM, 64)
+        XCTAssertEqual(started.baselineStrokes, 18)
+        XCTAssertEqual(started.baselineKcal, 3)
+        XCTAssertEqual(started.durationS, 0)
     }
 
     func testEverySampleIsStoredIncludingRestAndRestDoesNotEndSession() throws {
@@ -47,7 +53,7 @@ final class RowingRecorderTests: XCTestCase {
         XCTAssertEqual(recorder.phase, .resting)
         XCTAssertEqual(recorder.activeSession?.id, id)
         XCTAssertEqual(try store.samples(for: id).count, 3)
-        XCTAssertEqual(try store.session(id: id)?.durationS, 71)
+        XCTAssertEqual(try store.session(id: id)?.durationS, 33)
         XCTAssertEqual(try store.session(id: id)?.sampleCount, 3)
         XCTAssertEqual(try store.samples(for: id).last?.elapsedS, 2)
     }
@@ -105,7 +111,45 @@ final class RowingRecorderTests: XCTestCase {
         XCTAssertEqual(try store.samples(for: oldID).count, 2)
         XCTAssertEqual(recorder.activeSession?.id, newID)
         XCTAssertEqual(try store.samples(for: newID).count, 1)
-        XCTAssertEqual(try store.session(id: newID)?.durationS, 1)
+        XCTAssertEqual(try store.session(id: newID)?.durationS, 0)
+    }
+
+    func testForwardedDisconnectAndReconnectArmReplayFiltering() throws {
+        let (store, recorder) = try makeRecorder()
+        _ = try recorder.ingest(Fixtures.samples[0], at: t0)
+        _ = try recorder.ingest(Fixtures.samples[1], at: t0.addingTimeInterval(1))
+        let id = recorder.activeSession!.id
+
+        // watchOS must forward BLE state changes into the recorder; without this
+        // a frame during the drop would append and replayed frames would look fresh.
+        recorder.applyConnectionTransition(from: .connected, to: .reconnecting)
+        XCTAssertEqual(recorder.phase, .disconnected)
+        let whileDown = try recorder.ingest(Fixtures.samples[2], at: t0.addingTimeInterval(2))
+        XCTAssertEqual(whileDown, .ignored)
+        XCTAssertEqual(try store.samples(for: id).count, 2)
+
+        recorder.applyConnectionTransition(from: .reconnecting, to: .connected)
+        let replay = try recorder.ingest(Fixtures.samples[1], at: t0.addingTimeInterval(30))
+        XCTAssertEqual(replay, .skippedReplay)
+        XCTAssertEqual(try store.samples(for: id).count, 2)
+
+        let fresh = try recorder.ingest(Fixtures.samples[2], at: t0.addingTimeInterval(31))
+        guard case .appended = fresh else { return XCTFail("expected appended, got \(fresh)") }
+        XCTAssertEqual(recorder.activeSession?.id, id)
+        XCTAssertEqual(recorder.phase, .rowing)
+        XCTAssertEqual(try store.samples(for: id).count, 3)
+    }
+
+    func testConnectionTransitionIgnoresNonLinkStates() throws {
+        let (store, recorder) = try makeRecorder()
+        recorder.applyConnectionTransition(from: .disconnected, to: .scanning)
+        recorder.applyConnectionTransition(from: .scanning, to: .connecting)
+        recorder.applyConnectionTransition(from: .connecting, to: .connected)
+        XCTAssertEqual(recorder.phase, .idle)
+        XCTAssertTrue(try store.allSessions().isEmpty)
+
+        recorder.applyConnectionTransition(from: .connected, to: .scanning)
+        XCTAssertEqual(recorder.phase, .idle)
     }
 
     func testResetZeroFrameDoesNotEndSessionUntilMovementReturns() throws {

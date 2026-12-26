@@ -45,6 +45,7 @@ final class WatchModel: NSObject, ObservableObject, HKWorkoutSessionDelegate, HK
     private var cancellables = Set<AnyCancellable>()
     private var didActivate = false
     private var autoConnectAttempted = false
+    private var lastBLEState: RowerConnectionState = .disconnected
     private var lastDistanceSent: (value: Int, at: Date)?
 
     override init() {
@@ -64,9 +65,7 @@ final class WatchModel: NSObject, ObservableObject, HKWorkoutSessionDelegate, HK
         super.init()
 
         ble.onSample = { [weak self] sample in self?.consume(sample) }
-        ble.onState = { [weak self] state in
-            if state == .scanning { self?.autoConnectAttempted = false }
-        }
+        ble.onState = { [weak self] state in self?.bleStateDidChange(state) }
         ble.objectWillChange
             .sink { [weak self] _ in self?.objectWillChange.send() }
             .store(in: &cancellables)
@@ -81,6 +80,20 @@ final class WatchModel: NSObject, ObservableObject, HKWorkoutSessionDelegate, HK
             .store(in: &cancellables)
     }
 
+    // MARK: - Connection state forwarding
+
+    /// Forwards BLE disconnects / reconnects into the recorder so the watch
+    /// gets the same replay filtering and rest handling as the iPhone app.
+    private func bleStateDidChange(_ state: RowerConnectionState) {
+        let old = lastBLEState
+        lastBLEState = state
+        if state == .scanning { autoConnectAttempted = false }
+        if state == .connected, old != .connected {
+            recorder.deviceName = ble.connectedName ?? "小莫划船机"
+        }
+        recorder.applyConnectionTransition(from: old, to: state)
+    }
+
     // MARK: - Lifecycle / scanning
 
     func activate() {
@@ -92,6 +105,20 @@ final class WatchModel: NSObject, ObservableObject, HKWorkoutSessionDelegate, HK
     func rescan() {
         autoConnectAttempted = false
         ble.startScanning()
+    }
+
+    // MARK: - Live display helpers
+
+    /// Session delta from the attach baseline (kept at the session maximum when
+    /// zero frames arrive after a device counter reset).
+    var liveDurationS: Int {
+        guard let session = recorder.activeSession else { return ble.latestSample?.durationS ?? 0 }
+        return max(session.durationS, session.durationDelta(forCumulative: ble.latestSample?.durationS ?? 0))
+    }
+
+    var liveDistanceM: Int {
+        guard let session = recorder.activeSession else { return ble.latestSample?.distanceM ?? 0 }
+        return max(session.distanceM, session.distanceDelta(forCumulative: ble.latestSample?.distanceM ?? 0))
     }
 
     // MARK: - Samples / local recording

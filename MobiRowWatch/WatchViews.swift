@@ -115,9 +115,9 @@ struct WatchLiveView: View {
                 WatchBigMetric(label: "功率", value: "\(sample?.powerW ?? 0)", unit: "W")
 
                 HStack {
-                    Text("时间 \(watchClock(sample?.durationS ?? 0))")
+                    Text("时间 \(watchClock(model.liveDurationS))")
                     Spacer(minLength: 4)
-                    Text("\(sample?.distanceM ?? 0) m")
+                    Text("\(model.liveDistanceM) m")
                 }
                 .font(.caption)
                 .monospacedDigit()

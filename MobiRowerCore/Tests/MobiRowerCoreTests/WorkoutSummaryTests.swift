@@ -76,6 +76,42 @@ final class WorkoutSummaryTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(summary.averageHeartRate), 130, accuracy: 0.001)
     }
 
+    func testSummarySubtractsSessionBaselineFromSamples() throws {
+        // Session joined at the first fixture (64 m / 3 kcal); the four fixture
+        // samples reach 122 m / 6 kcal, so the session delta is 58 m / 3 kcal.
+        let session = RowingSession(
+            id: UUID(),
+            startedAt: t0,
+            endedAt: t0.addingTimeInterval(3),
+            deviceName: "小莫划船机",
+            durationS: 33,
+            distanceM: 58,
+            strokes: 12,
+            kcal: 3,
+            baselineDurationS: 38,
+            baselineDistanceM: 64,
+            baselineStrokes: 18,
+            baselineKcal: 3
+        )
+        let samples = Fixtures.samples.enumerated().map { index, sample in
+            stored(sample, at: TimeInterval(index))
+        }
+
+        let summary = try XCTUnwrap(RowingWorkout.summary(session: session, samples: samples))
+        XCTAssertEqual(summary.distanceM, 58)
+        XCTAssertEqual(summary.activeEnergyKcal, 3)
+        XCTAssertEqual(summary.externalUUID, session.id.uuidString)
+    }
+
+    func testExternalUUIDIsStableAcrossRetries() throws {
+        let session = makeSession(endedAt: t0.addingTimeInterval(4))
+        let samples = [stored(Fixtures.samples[0], at: 0)]
+        let first = try XCTUnwrap(RowingWorkout.summary(session: session, samples: samples))
+        let second = try XCTUnwrap(RowingWorkout.summary(session: session, samples: samples))
+        XCTAssertEqual(first.externalUUID, session.id.uuidString)
+        XCTAssertEqual(second.externalUUID, first.externalUUID)
+    }
+
     func testEndNeverPrecedesLastSample() throws {
         // Clock skew: stored end is before the last sample actually received.
         let session = makeSession(endedAt: t0.addingTimeInterval(2))

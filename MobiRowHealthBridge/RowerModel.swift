@@ -16,6 +16,9 @@ final class RowerModel: NSObject, ObservableObject {
     private var cancellables = Set<AnyCancellable>()
     private var hasRequestedInitialScan = false
     private var lastBLEState: RowerConnectionState = .disconnected
+    /// Serialises one Health export per session on the main actor; paired with
+    /// the ExternalUUID lookup in HealthKitWriter this prevents duplicate workouts.
+    private var healthExportsInFlight = Set<UUID>()
 
     @Published private(set) var latestSample: RowerSample?
     @Published private(set) var activeSession: RowingSession?
@@ -163,6 +166,10 @@ final class RowerModel: NSObject, ObservableObject {
     @MainActor
     func exportToHealth(sessionID: UUID, askPermission: Bool) async {
         guard let session = try? store.session(id: sessionID), session.endedAt != nil else { return }
+        guard !healthExportsInFlight.contains(sessionID) else { return }
+        healthExportsInFlight.insert(sessionID)
+        defer { healthExportsInFlight.remove(sessionID) }
+
         guard health.isAvailable else {
             if askPermission { notice = "这台设备不支持健康数据。" }
             return
@@ -179,6 +186,9 @@ final class RowerModel: NSObject, ObservableObject {
             } else if !health.isAuthorized {
                 return
             }
+
+            // Re-check after the authorization await; another path may have finished.
+            if (try? store.healthExport(sessionID: sessionID)) != nil { return }
 
             let samples = (try? store.samples(for: sessionID)) ?? []
             guard let summary = RowingWorkout.summary(session: session, samples: samples) else { return }

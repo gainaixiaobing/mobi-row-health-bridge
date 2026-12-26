@@ -5,7 +5,11 @@ import MobiRowerCore
 /// Writes one finished rowing session into Apple Health as an indoor rowing
 /// workout. Summary only: the 1 Hz series stays in the local SQLite store and CSV.
 ///
-/// Nothing here reads health data, and nothing is uploaded anywhere.
+/// Dedup follows mijia-bp-health-bridge: every workout carries a stable
+/// `HKMetadataKeyExternalUUID` derived from the local session id, and `save`
+/// first queries HealthKit for that key so retries after a crash / concurrent
+/// taps return the existing workout instead of creating a duplicate.
+/// Read access is requested only for workouts, solely for that lookup.
 final class HealthKitWriter: ObservableObject {
     enum WriterError: LocalizedError {
         case unavailable
@@ -58,14 +62,51 @@ final class HealthKitWriter: ObservableObject {
     @discardableResult
     func requestAuthorization() async throws -> Bool {
         guard isAvailable else { throw WriterError.unavailable }
-        try await store.requestAuthorization(toShare: writeTypes, read: [])
+        // Read access to workouts is needed to look up an existing workout by
+        // ExternalUUID before saving; no other health data is read.
+        try await store.requestAuthorization(toShare: writeTypes, read: [HKObjectType.workoutType()])
         return isAuthorized
     }
 
-    /// Saves the workout and returns its HealthKit UUID.
+    /// Looks up a workout previously saved for this stable ExternalUUID.
+    private func existingWorkoutUUID(externalUUID: String) async throws -> UUID? {
+        let predicate = HKQuery.predicateForObjects(
+            withMetadataKey: HKMetadataKeyExternalUUID,
+            operatorType: .equalTo,
+            value: externalUUID
+        )
+        let samples: [HKSample] = try await withCheckedThrowingContinuation { continuation in
+            let query = HKSampleQuery(
+                sampleType: HKObjectType.workoutType(),
+                predicate: predicate,
+                limit: 1,
+                sortDescriptors: nil
+            ) { _, samples, error in
+                if let error {
+                    continuation.resume(throwing: error)
+                } else {
+                    continuation.resume(returning: samples ?? [])
+                }
+            }
+            store.execute(query)
+        }
+        return samples.first?.uuid
+    }
+
+    /// Saves the workout and returns its HealthKit UUID. Idempotent per session:
+    /// if a workout with the same ExternalUUID already exists, returns it untouched.
     func save(_ summary: RowingWorkoutSummary) async throws -> UUID {
         guard isAvailable else { throw WriterError.unavailable }
         guard isAuthorized else { throw WriterError.notAuthorized }
+
+        let externalUUID = summary.externalUUID
+        do {
+            if let existing = try await existingWorkoutUUID(externalUUID: externalUUID) {
+                return existing
+            }
+        } catch {
+            throw WriterError.saveFailed("查询已写入的训练失败：\(error.localizedDescription)")
+        }
 
         let energy = HKQuantity(unit: .kilocalorie(), doubleValue: summary.activeEnergyKcal)
         let distance: HKQuantity? = Self.rowingDistanceType == nil
@@ -74,6 +115,7 @@ final class HealthKitWriter: ObservableObject {
         let metadata: [String: Any] = [
             HKMetadataKeyIndoorWorkout: true,
             HKMetadataKeyWorkoutBrandName: summary.deviceName,
+            HKMetadataKeyExternalUUID: externalUUID,
         ]
 
         let workout = HKWorkout(

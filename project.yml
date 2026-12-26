@@ -7,38 +7,12 @@ options:
   developmentLanguage: zh-Hans
   xcodeVersion: "27.2"
 
-targets:
+# 核心包只由 MobiRowerCore/Package.swift 定义；Xcode 工程通过本地 Swift Package 引用同一份源码。
+packages:
   MobiRowerCore:
-    type: library.static
-    platform: iOS
-    deploymentTarget: "17.0"
-    sources:
-      - path: MobiRowerCore/Sources/MobiRowerCore
-    settings:
-      base:
-        PRODUCT_NAME: MobiRowerCore
-        PRODUCT_MODULE_NAME: MobiRowerCore
-        SWIFT_VERSION: "5.0"
-        SWIFT_STRICT_CONCURRENCY: minimal
-        DEFINES_MODULE: YES
-        OTHER_SWIFT_FLAGS: "-disable-sandbox"
+    path: MobiRowerCore
 
-
-  MobiRowerCoreWatch:
-    type: library.static
-    platform: watchOS
-    deploymentTarget: "10.0"
-    sources:
-      - path: MobiRowerCore/Sources/MobiRowerCore
-    settings:
-      base:
-        PRODUCT_NAME: MobiRowerCoreWatch
-        PRODUCT_MODULE_NAME: MobiRowerCore
-        SWIFT_VERSION: "5.0"
-        SWIFT_STRICT_CONCURRENCY: minimal
-        DEFINES_MODULE: YES
-        OTHER_SWIFT_FLAGS: "-disable-sandbox"
-
+targets:
   MobiRowWatch:
     type: application
     platform: watchOS
@@ -48,7 +22,7 @@ targets:
         excludes:
           - Info.plist
     dependencies:
-      - target: MobiRowerCoreWatch
+      - package: MobiRowerCore
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.gainaixiaobing.mobirowhealthbridge.watchkitapp
@@ -57,8 +31,9 @@ targets:
         GENERATE_INFOPLIST_FILE: NO
         CODE_SIGN_ENTITLEMENTS: MobiRowWatch/MobiRowWatch.entitlements
         TARGETED_DEVICE_FAMILY: "4"
+        SUPPORTS_MACCATALYST: NO
         CODE_SIGN_STYLE: Automatic
-        DEVELOPMENT_TEAM: S5Z9B3C8TN
+        DEVELOPMENT_TEAM: "<PERSONAL_TEAM_ID>"
         SWIFT_VERSION: "5.0"
         SWIFT_STRICT_CONCURRENCY: minimal
         MARKETING_VERSION: "0.4.0"
@@ -75,7 +50,7 @@ targets:
         excludes:
           - Info.plist
     dependencies:
-      - target: MobiRowerCore
+      - package: MobiRowerCore
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.gainaixiaobing.mobirowhealthbridge
@@ -86,8 +61,9 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         TARGETED_DEVICE_FAMILY: "1"
+        SUPPORTS_MACCATALYST: NO
         CODE_SIGN_STYLE: Automatic
-        DEVELOPMENT_TEAM: S5Z9B3C8TN
+        DEVELOPMENT_TEAM: "<PERSONAL_TEAM_ID>"
         SWIFT_VERSION: "5.0"
         SWIFT_STRICT_CONCURRENCY: minimal
         MARKETING_VERSION: "0.2.0"
@@ -106,12 +82,6 @@ schemes:
     archive:
       config: Release
 
-  MobiRowerCore:
-    build:
-      targets:
-        MobiRowerCore: all
-    test:
-      config: Debug
   MobiRowWatch:
     build:
       targets:

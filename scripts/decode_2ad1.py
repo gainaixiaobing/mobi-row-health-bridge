@@ -55,13 +55,13 @@ def decode(frame: bytes) -> dict:
         out["pace"] = pace
         out["speed_mps"] = round(500.0 / pace, 2) if pace else 0.0
     if flags & (1 << 4):
-        skip(2)                       # average power
+        skip(2)                       # average pace
     if flags & (1 << 5):
         out["power_w"] = s16()
     if flags & (1 << 6):
-        skip(2)                       # average resistance
+        skip(2)                       # average power
     if flags & (1 << 7):
-        out["resistance"] = s16()
+        skip(1)                       # resistance level (u8, 0.1 unit)
     if flags & (1 << 8):
         out["kcal"] = u16()
         skip(3)                       # kcal/hour, kcal/min
@@ -79,7 +79,7 @@ def decode(frame: bytes) -> dict:
     return out
 
 
-# Four frames captured from MB-MRH-DECA35CB while rowing.
+# Four frames captured from MB-MRH-<DEVICE_SUFFIX> while rowing.
 SAMPLES = [
     ("7E 0D 38 12 00 3C 40 00 00 22 01 0E 01 0E 00 12 00 03 00 39 01 05 34 26 00",
      {"cadence_spm": 28.0, "strokes": 18, "distance_m": 64, "pace": 290,

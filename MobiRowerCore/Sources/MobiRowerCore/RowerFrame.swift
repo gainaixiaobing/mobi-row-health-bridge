@@ -1,10 +1,10 @@
 import Foundation
 
-/// One verified FTMS Rowing Data (0x2AD1) notification from a MB-MRH rower.
+/// One FTMS Rowing Data (0x2AD1) notification from a MB-MRH rower.
 ///
-/// The device sends a fixed 25-byte frame at about 1 Hz with flags 0x0D7E.
-/// The parser still branches on the FTMS flags (as the reference decoder does),
-/// but requires the eight fields this bridge records and consumes exactly 25 bytes.
+/// This device emits 25-byte frames at about 1 Hz with flags 0x0D7E, but the
+/// parser is driven by the FTMS flags rather than a fixed length: any frame that
+/// declares and contains the eight fields this bridge records is accepted.
 public struct RowerSample: Equatable, Sendable {
     /// Stroke rate, strokes per minute (raw byte / 2).
     public let cadenceSpm: Double
@@ -52,21 +52,21 @@ public struct RowerSample: Equatable, Sendable {
 }
 
 public enum RowerFrame {
-    /// This MB-MRH device emits exactly 25 bytes per 0x2AD1 notification.
+    /// Number of bytes this MB-MRH device emits per 0x2AD1 notification (observed,
+    /// not enforced: other flag combinations yield shorter or longer frames).
     public static let byteCount = 25
     /// Flags observed on all live frames (low byte 0x7E, high byte 0x0D).
     public static let observedFlags: UInt16 = 0x0D7E
 
-    /// Decodes one 0x2AD1 notification. Returns nil for anything that is not a
-    /// complete, in-bounds, exactly-25-byte frame carrying the required fields.
+    /// Decodes one 0x2AD1 notification. Returns nil when the frame is truncated,
+    /// has trailing bytes not described by its flags, or does not declare all
+    /// eight fields this bridge records.
     public static func decode(_ data: Data) -> RowerSample? {
-        guard data.count == byteCount else { return nil }
-        return decode([UInt8](data))
+        decode([UInt8](data))
     }
 
     /// Byte-array overload, mainly for tests.
     public static func decode(_ bytes: [UInt8]) -> RowerSample? {
-        guard bytes.count == byteCount else { return nil }
         var reader = ByteReader(bytes: bytes)
 
         guard let flags = reader.uint16() else { return nil }
@@ -92,10 +92,10 @@ public enum RowerFrame {
         if flags & 0x0002 != 0 { guard reader.skip(1) else { return nil } }   // average stroke rate
         if flags & 0x0004 != 0 { guard let value = reader.uint24() else { return nil }; distance = Int(value) }
         if flags & 0x0008 != 0 { guard let value = reader.uint16() else { return nil }; pace = Int(value) }
-        if flags & 0x0010 != 0 { guard reader.skip(2) else { return nil } }   // average power
+        if flags & 0x0010 != 0 { guard reader.skip(2) else { return nil } }   // average pace
         if flags & 0x0020 != 0 { guard let value = reader.int16() else { return nil }; power = Int(value) }
-        if flags & 0x0040 != 0 { guard reader.skip(2) else { return nil } }   // average resistance
-        if flags & 0x0080 != 0 { guard reader.skip(2) else { return nil } }   // instantaneous resistance
+        if flags & 0x0040 != 0 { guard reader.skip(2) else { return nil } }   // average power
+        if flags & 0x0080 != 0 { guard reader.skip(1) else { return nil } }   // resistance level (u8 ×10)
         if flags & 0x0100 != 0 {
             guard let value = reader.uint16(), reader.skip(3) else { return nil }  // kcal/h and kcal/min follow
             kcal = Int(value)
@@ -105,7 +105,7 @@ public enum RowerFrame {
         if flags & 0x0800 != 0 { guard let value = reader.uint16() else { return nil }; duration = Int(value) }
         if flags & 0x1000 != 0 { guard reader.skip(2) else { return nil } }   // remaining time
 
-        // The parser must consume exactly the complete frame — no trailing or missing bytes.
+        // The flags-determined field layout must consume the complete frame.
         guard reader.remaining == 0 else { return nil }
 
         guard let cadence, let strokes, let distance, let pace,

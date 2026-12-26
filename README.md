@@ -7,6 +7,8 @@
 > 非官方项目，与莫比、小莫、小米均无关联；仅用于读取使用者本人自有设备的数据。
 
 > **项目状态：已冻结（2026-12-14）**。Gate 4 手表真机验收受阻于 Xcode 27.2 无法注册 watchOS 26.6.1；Series 8 又不能升级 watchOS 27。恢复条件：并装 Xcode 26.x 完成手表注册、打开「开发者模式」，或等 Xcode 27.x 修复该问题。
+>
+> 2026-12-26 只做了脱敏、核心包修正与 CI/工程收敛，**未做真机验收**；Gate 2 / Gate 3 / Gate 4 仍未完成，项目仍处于冻结状态，不要当作已可用。
 
 ---
 
@@ -21,9 +23,9 @@
 | Gate 3 写入「健康」 | 🟡 已安装到 iPhone；待真机授权验证 |
 | Gate 4 watchOS 联动 | 🟡 M1 软件骨架完成、编译通过；真机配对卡在 Developer Mode（watchOS 26.6.1），未装表；2026-12-14 深夜复测确认 Xcode 27.2 无法注册 watchOS 26.6.1，Series 8 不能升 watchOS 27（见 [docs/gate4.md](docs/gate4.md) §9） |
 
-## 这台设备（实测）
+## 这台设备（实测；标识已脱敏）
 
-- 小莫智能水阻划船机，广播名 `MB-MRH-DECA35CB`，型号 `"MRH"`（ID `9`），序列号 `06DECA35CB`
+- 小莫智能水阻划船机，广播名 `MB-MRH-<DEVICE_SUFFIX>`，型号 `"MRH"`（ID `9`），序列号 `<DEVICE_SERIAL>`
 - 水阻、无极调阻：**没有电子阻力**（`8806 = 0`）
 - 没有面板；隐藏式 BLE，静止后静默，**拉一下把手才唤醒**
 - **标准 FTMS**：`1826 / 2AD1`，约 1 Hz，25 字节；私有 `8800` 只用于身份与配置，实测不推运动数据
@@ -76,16 +78,22 @@ swift scripts/probe.swift connect name:MB-MRH      # 连接、读身份、订阅
 ### iPhone App
 
 > 交付目标：**iOS 17+ / iPhone-only**。工程未启用 Mac Catalyst（`SUPPORTS_MACCATALYST = NO`）。
-
-用 Xcode 打开 `MobiRowHealthBridge.xcodeproj` → 选已连接的 iPhone 13 → Run（Apple ID 已于 2026-12-14 登录，带签名构建与安装已通过）。
-先拉 3–5 下把手唤醒 → 点「扫描划船机」→ 点 `MB-MRH-DECA35CB` → 开始划。
-实时仪表盘、历史详情、CSV 导出与 30 分钟验收步骤见 [docs/gate2.md](docs/gate2.md)。
-
-核心包单测：
+>
+> 工程文件由 [XcodeGen](https://github.com/yonaskolb/XcodeGen) 从 `project.yml` 生成，`.xcodeproj` 不入库；核心包配置只由 `MobiRowerCore/Package.swift` 定义，App 通过本地 Swift Package 引用。签名 Team 在 `project.yml` 中是占位符 `<PERSONAL_TEAM_ID>`，请改成自己的 Team。
 
 ```bash
-swift test --package-path MobiRowerCore --disable-sandbox \
-  --scratch-path .build/swift-test --cache-path .build/swift-cache --manifest-cache local
+xcodegen generate        # 生成 MobiRowHealthBridge.xcodeproj（本地产物，已 gitignore）
+open MobiRowHealthBridge.xcodeproj
+```
+
+用 Xcode 选已连接的 iPhone 13 → Run（2026-12-14 已登录 Apple ID 并完成带签名构建/安装；本仓库不保存个人 Team ID）。
+先拉 3–5 下把手唤醒 → 点「扫描划船机」→ 点 `MB-MRH-<DEVICE_SUFFIX>` → 开始划。
+实时仪表盘、历史详情、CSV 导出与 30 分钟验收步骤见 [docs/gate2.md](docs/gate2.md)。
+
+核心包单测（GitHub Actions 运行同一命令）：
+
+```bash
+swift test --package-path MobiRowerCore
 ```
 
 ## 文档
@@ -108,8 +116,10 @@ swift test --package-path MobiRowerCore --disable-sandbox \
 
 ## 隐私
 
-- 设备 MAC / UUID 不入库；本机信息写在 `device.local.md`（已 gitignore）。
+- 仓库内的设备广播名后缀、序列号、Personal Team ID、iPhone UDID 与局域网 IP 均已替换为占位符（如 `<DEVICE_SERIAL>`、`<PERSONAL_TEAM_ID>`、`<IPHONE_UDID>`、`<LAN_IP>`）；真实本机信息只写在 `device.local.md`（已 gitignore）。
+- `.gitignore` 覆盖本机密文/日志/证书/签名文件（`*.pem`、`*.log`、`*.p12`、`*.mobileprovision`、`.env*`、`*.local.*` 等）。
 - 数据只进本机与健康 App，不上传，不含统计 SDK。
+- 脱敏只阻止继续扩散；历史提交是否重写由仓库所有者另行决定（未 force push）。
 
 ## License
 

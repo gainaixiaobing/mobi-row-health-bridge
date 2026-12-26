@@ -233,6 +233,23 @@ public final class RowingRecorder {
     }
 }
 
+public extension RowingRecorder {
+    /// Routes a shared BLE client state transition into the recorder lifecycle.
+    ///
+    /// Both iOS and watchOS must call this from `RowerBLEClient.onState` so a
+    /// disconnect stops ingest and a reconnect re-arms replay filtering.
+    func applyConnectionTransition(from previous: RowerConnectionState, to current: RowerConnectionState) {
+        switch current {
+        case .connected:
+            if previous != .connected { reconnected() }
+        case .reconnecting, .disconnected:
+            if previous == .connected || previous == .reconnecting { disconnected() }
+        case .scanning, .connecting:
+            break
+        }
+    }
+}
+
 private struct CounterFingerprint: Hashable {
     let durationS: Int
     let distanceM: Int

@@ -332,12 +332,12 @@ struct LiveView: View {
 
     private func liveMetricsCard(_ session: RowingSession) -> some View {
         let sample = model.latestSample
-        // Cumulative numbers keep the session maximum: after the device zeroes its
-        // counters during a long rest, the zero frames must not make the display look empty.
-        let duration = max(sample?.durationS ?? 0, session.durationS)
-        let distance = max(sample?.distanceM ?? 0, session.distanceM)
-        let strokes = max(sample?.strokes ?? 0, session.strokes)
-        let kcal = max(sample?.kcal ?? 0, session.kcal)
+        // Session totals are deltas from the attach baseline. Keep the largest
+        // delta seen so zero frames after a device counter reset do not empty the UI.
+        let duration = max(session.durationS, session.durationDelta(forCumulative: sample?.durationS ?? 0))
+        let distance = max(session.distanceM, session.distanceDelta(forCumulative: sample?.distanceM ?? 0))
+        let strokes = max(session.strokes, session.strokesDelta(forCumulative: sample?.strokes ?? 0))
+        let kcal = max(session.kcal, session.kcalDelta(forCumulative: sample?.kcal ?? 0))
         let cadence = sample.map { RowerFormat.cadence($0.cadenceSpm) } ?? "—"
         let pace = sample.map { RowerFormat.pace($0.paceSecPer500m) } ?? "—"
         let power = sample.map { String($0.powerW) } ?? "—"

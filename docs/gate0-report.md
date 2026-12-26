@@ -1,6 +1,6 @@
 # Gate 0 / Gate 1 实测报告
 
-2026-12-14 · MacBook Air · CoreBluetooth 探头（`scripts/probe.swift`）· 小莫水阻划船机 `MB-MRH-DECA35CB`
+2026-12-14 · MacBook Air · CoreBluetooth 探头（`scripts/probe.swift`）· 小莫水阻划船机 `MB-MRH-<DEVICE_SUFFIX>`
 
 ## 1. 结论
 
@@ -15,9 +15,9 @@
 
 | 项 | 值 |
 |---|---|
-| 广播名 | `MB-MRH-DECA35CB` |
+| 广播名 | `MB-MRH-<DEVICE_SUFFIX>` |
 | 厂商 / 型号 | `"MOBI "` / `"MRH"`（ID `9`） |
-| 序列号 | `06DECA35CB` |
+| 序列号 | `<DEVICE_SERIAL>` |
 | 硬件 / 固件 / 软件 | `21` / `01` / `00.01` |
 | 电池 | 36% |
 | 磁铁数 | 6 |
@@ -47,7 +47,7 @@
 
 见 [protocol-notes.md](protocol-notes.md#5-实测样本) 的四帧表；`scripts/decode_2ad1.py` 里有同样的四帧作为自检（`python3 scripts/decode_2ad1.py`）。
 
-解码器的硬约束：输入 25 字节，输出 `cadence_spm / strokes / distance_m / pace / speed_mps / power_w / kcal / duration_s`；消费字节数必须等于 25，否则整帧丢弃。
+解码器的硬约束：按 flags 字段解析（本机 `0x0D7E` 实测恰好 25 字节，但不写死长度），输出 `cadence_spm / strokes / distance_m / pace / speed_mps / power_w / kcal / duration_s`；缺失声明字段、越界或字段布局未恰好消费完整帧则整帧丢弃。
 
 ## 6. 对实现的影响
 
@@ -59,7 +59,7 @@
 ## 7. 交接清单（给 dsh）
 
 1. `MobiRowerCore`（Swift Package）
-   - `RowerFrame.decode(_ data: Data) -> RowerSample?`，严格 25 字节、按 flags 分支、越界即丢帧
+   - `RowerFrame.decode(_ data: Data) -> RowerSample?`，按 flags 字段解析（不写死 25 字节）、越界即丢帧
    - 用第 5 节四帧做单测
 2. 会话状态机
    - 开始 / 暂停 / 结束；静止全零帧不结束会话
